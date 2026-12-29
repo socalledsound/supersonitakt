@@ -231,7 +231,7 @@ export class AudioEngine {
     const ch0 = audioBuf.getChannelData(0);
     const ch1 = ch > 1 ? audioBuf.getChannelData(1) : null;
     const totalFrames = ch0.length;
-    const hopFrames = Math.max(1, Math.floor(sr * 0.005));
+    const hopFrames = Math.max(1, Math.floor(sr * 0.002));
     const energies = [];
     let maxE = 0;
 
@@ -254,9 +254,9 @@ export class AudioEngine {
 
     if (maxE <= 0.0001 || energies.length < 3) return 0;
 
-    const winSize = 20;
+    const winSize = 40;
     const stepDur = 60 / state.bpm / 4;
-    const minGapSec = 0.06;
+    const minGapSec = 0.04;
     let lastHitTime = -1;
     let hitCount = 0;
     const trk = state.tracks[trkIdx];
@@ -269,21 +269,31 @@ export class AudioEngine {
       let sum = 0;
       for (let j = lo; j <= hi; j++) sum += energies[j];
       const localAvg = sum / (hi - lo + 1);
-      const t = (i * hopFrames) / sr;
+      const peakT = (i * hopFrames) / sr;
 
-      if (e >= energies[i - 1] && e > energies[i + 1] && e > localAvg * 2.1 && e > maxE * threshold && t - lastHitTime >= minGapSec) {
+      if (e >= energies[i - 1] && e > energies[i + 1] && e > localAvg * 2.1 && e > maxE * threshold && peakT - lastHitTime >= minGapSec) {
+        let onsetIdx = i;
+        while (onsetIdx > Math.max(0, i - 5) && energies[onsetIdx - 1] > e * 0.35) {
+          onsetIdx--;
+        }
+        const t = (onsetIdx * hopFrames) / sr;
         const stepFloat = t / stepDur;
         const stepIdx = Math.round(stepFloat);
-        const offsetBeats = Math.max(-0.21875, Math.min(0.21875, (stepFloat - stepIdx) * 0.25));
-        if (stepIdx >= 0 && stepIdx < totalSteps) {
+        const altIdx = stepFloat >= stepIdx ? stepIdx + 1 : stepIdx - 1;
+        let chosenIdx = null;
+        if (stepIdx >= 0 && stepIdx < totalSteps && !state.pattern[trkIdx][stepIdx]) chosenIdx = stepIdx;
+        else if (altIdx >= 0 && altIdx < totalSteps && !state.pattern[trkIdx][altIdx]) chosenIdx = altIdx;
+
+        if (chosenIdx !== null) {
           const normAmp = Math.max(0, Math.min(1, e / maxE));
-          state.pattern[trkIdx][stepIdx] = true;
-          state.microTiming[trkIdx][stepIdx] = offsetBeats;
-          state.pLocks[trkIdx][stepIdx] ||= {};
-          state.pLocks[trkIdx][stepIdx].amp = Math.max(0.05, Math.min(1.5, baseAmp * (0.35 + 0.65 * normAmp)));
+          const offsetBeats = Math.max(-0.2421875, Math.min(0.2421875, (stepFloat - chosenIdx) * 0.25));
+          state.pattern[trkIdx][chosenIdx] = true;
+          state.microTiming[trkIdx][chosenIdx] = offsetBeats;
+          state.pLocks[trkIdx][chosenIdx] ||= {};
+          state.pLocks[trkIdx][chosenIdx].amp = Math.max(0.05, Math.min(1.5, baseAmp * (0.35 + 0.65 * normAmp)));
           hitCount++;
         }
-        lastHitTime = t;
+        lastHitTime = peakT;
       }
     }
     return hitCount;

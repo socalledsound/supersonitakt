@@ -475,7 +475,20 @@ function startSeq() {
       state.lastPlayedStep = cur;
       state.lastStepTime = now;
       for (let t = 0; t < NUM_TRACKS; t++) {
-        if (state.pattern[t][cur]) engine.fireTrack(state, t, cur);
+        const curOff = state.microTiming[t][cur] || 0;
+        const nxtOff = state.microTiming[t][nxt] || 0;
+        if (state.pattern[t][cur] && curOff >= 0) {
+          if (curOff === 0) {
+            engine.fireTrack(state, t, cur);
+          } else {
+            const delayMs = curOff * (60 / state.bpm) * 1000;
+            setTimeout(() => { if (state.isPlaying) engine.fireTrack(state, t, cur); }, delayMs);
+          }
+        }
+        if (state.pattern[t][nxt] && nxtOff < 0) {
+          const delayMs = Math.max(0, (0.25 + nxtOff) * (60 / state.bpm) * 1000);
+          setTimeout(() => { if (state.isPlaying) engine.fireTrack(state, t, nxt); }, delayMs);
+        }
       }
       ensurePlayheadAnim();
       state.currentStep = nxt;
