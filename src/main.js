@@ -38,7 +38,7 @@ function toggleLiveMode() {
   state.pLockStep = null;
 
   const beatMs = (60 / state.bpm) * 1000;
-  let count = 4;
+  let count = Math.max(1, state.tsNum || 4);
   state.liveCountdown = count;
   renderUI();
 
@@ -474,11 +474,13 @@ function startSeq() {
     const now = performance.now() / 1000;
     const total = state.numPages * STEPS_PER_PAGE;
     while (nextStepTime <= now + 0.05) {
-      const cur = state.currentStep;
-      const nxt = (cur + 1) % total;
-      state.lastPlayedStep = cur;
+      const tick = state.masterTick;
+      state.lastPlayedStep = tick % total;
       state.lastStepTime = now;
       for (let t = 0; t < NUM_TRACKS; t++) {
+        const trkLen = Math.max(1, Math.min(total, state.tracks[t].stepLen ?? total));
+        const cur = tick % trkLen;
+        const nxt = (tick + 1) % trkLen;
         const curOff = state.microTiming[t][cur] || 0;
         const nxtOff = state.microTiming[t][nxt] || 0;
         if (state.pattern[t][cur] && curOff >= 0) {
@@ -495,7 +497,8 @@ function startSeq() {
         }
       }
       ensurePlayheadAnim();
-      state.currentStep = nxt;
+      state.masterTick = tick + 1;
+      state.currentStep = state.masterTick % total;
       nextStepTime += stepDur;
       renderUI();
     }
@@ -506,6 +509,7 @@ function stopSeq() {
   cancelCountdown();
   state.isPlaying = false;
   state.isLiveRecording = false;
+  state.masterTick = 0;
   state.currentStep = 0;
   if (seqTimer) clearInterval(seqTimer);
   seqTimer = null;
@@ -553,7 +557,8 @@ document.getElementById('export-btn').onclick = () => {
   startSeq();
   renderUI();
 
-  const patternMs = bars * 4 * (60 / state.bpm) * 1000;
+  const beatsPerBar = (state.tsNum || 4) * (4 / (state.tsDen || 4));
+  const patternMs = bars * beatsPerBar * (60 / state.bpm) * 1000;
   exportSeqTimer = setTimeout(() => {
     if (!state.isExporting) return;
     stopSeq();
@@ -624,6 +629,21 @@ document.getElementById('nudge-right').onclick = () => {
     state.microTiming[state.selectedTrack][state.pLockStep] = Math.min(0.242, (state.microTiming[state.selectedTrack][state.pLockStep] || 0) + NUDGE_STEPS[state.nudgeIdx]);
     renderUI();
   }
+};
+
+document.getElementById('trk-len-input').onchange = (e) => {
+  const total = state.numPages * STEPS_PER_PAGE;
+  const v = Math.max(1, Math.min(total, parseInt(e.target.value, 10) || total));
+  state.tracks[state.selectedTrack].stepLen = v === total ? null : v;
+  renderUI();
+};
+document.getElementById('ts-num-input').onchange = (e) => {
+  state.tsNum = Math.max(1, Math.min(16, parseInt(e.target.value, 10) || 4));
+  renderUI();
+};
+document.getElementById('ts-den-btn').onclick = () => {
+  state.tsDen = state.tsDen === 4 ? 8 : 4;
+  renderUI();
 };
 
 document.getElementById('kb-mode-trig').onclick = () => { state.kbMode = 'trig'; renderUI(); };
@@ -814,8 +834,14 @@ function renderUI() {
     el.classList.toggle('blink', state.activePreset === p && state.blinkOn);
   });
 
-  const pageOffset = state.editPage * STEPS_PER_PAGE;
   const total = state.numPages * STEPS_PER_PAGE;
+  const selLen = Math.max(1, Math.min(total, state.tracks[state.selectedTrack].stepLen ?? total));
+  document.getElementById('trk-len-input').max = total;
+  document.getElementById('trk-len-input').value = selLen;
+  document.getElementById('ts-num-input').value = state.tsNum || 4;
+  document.getElementById('ts-den-btn').textContent = `/${state.tsDen || 4}`;
+
+  const pageOffset = state.editPage * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + total) % total;
   const playPage = Math.floor(lastPlayed / STEPS_PER_PAGE);
   const pageLedsEl = document.getElementById('page-leds');

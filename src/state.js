@@ -328,6 +328,7 @@ export function createTrack(idx) {
     playStartTime: null,
     playStartPos: 0.0,
     playRate: 1.0,
+    stepLen: null,
   };
 }
 
@@ -336,6 +337,9 @@ export function createInitialState() {
     bpm: 120,
     masterVol: 0.8,
     numPages: 1,
+    tsNum: 4,
+    tsDen: 4,
+    masterTick: 0,
     editPage: 0,
     selectedTrack: 0,
     activeKnob: null,

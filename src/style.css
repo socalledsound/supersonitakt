@@ -273,6 +273,13 @@ body {
   width: 68px;
 }
 
+.poly-ts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 78px;
+}
+
 .bars-input {
   width: 100%;
   height: 24px;

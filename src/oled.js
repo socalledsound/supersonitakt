@@ -164,6 +164,8 @@ export function drawOled(canvas, state, dragNode = null) {
   const totalSteps = state.numPages * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + totalSteps) % totalSteps;
   const startPage = state.numPages <= 4 ? 0 : Math.floor(state.editPage / 4) * 4;
+  const selLen = Math.max(1, Math.min(totalSteps, state.tracks[state.selectedTrack].stepLen ?? totalSteps));
+  const selLastPlayed = (Math.max(0, state.masterTick - 1)) % selLen;
   const rowH = 8;
   const rowStep = 9.5;
   for (let rowIdx = 0; rowIdx < 4; rowIdx++) {
@@ -173,10 +175,11 @@ export function drawOled(canvas, state, dragNode = null) {
     const isEditRow = p === state.editPage;
     for (let i = 0; i < STEPS_PER_PAGE; i++) {
       const g = p * STEPS_PER_PAGE + i;
-      const active = state.pattern[state.selectedTrack][g];
-      ctx.fillStyle = active ? '#FF4D3D' : (isEditRow ? '#1F333E' : '#131E26');
+      const inLen = g < selLen;
+      const active = inLen && state.pattern[state.selectedTrack][g];
+      ctx.fillStyle = active ? '#FF4D3D' : (!inLen ? '#090E12' : (isEditRow ? '#1F333E' : '#131E26'));
       ctx.fillRect(12 + i * stepW + 1, ry, Math.max(2, stepW - 2), rowH);
-      if (state.isPlaying && g === lastPlayed) {
+      if (state.isPlaying && inLen && g === selLastPlayed) {
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(12 + i * stepW + 1, ry, Math.max(2, stepW - 2), rowH);
