@@ -709,6 +709,23 @@ function renderUI() {
   const pageOffset = state.editPage * STEPS_PER_PAGE;
   const total = state.numPages * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + total) % total;
+  const playPage = Math.floor(lastPlayed / STEPS_PER_PAGE);
+  const pageLedsEl = document.getElementById('page-leds');
+  if (pageLedsEl) {
+    if (pageLedsEl.children.length !== state.numPages) {
+      pageLedsEl.innerHTML = '';
+      for (let p = 0; p < state.numPages; p++) {
+        const dot = document.createElement('div');
+        dot.className = 'page-led';
+        pageLedsEl.appendChild(dot);
+      }
+    }
+    Array.from(pageLedsEl.children).forEach((dot, p) => {
+      dot.className = 'page-led';
+      if (state.isPlaying && p === playPage) dot.classList.add('play');
+      else if (p === state.editPage) dot.classList.add('edit');
+    });
+  }
   padEls.forEach((el, i) => {
     const trk = state.tracks[i];
     const g = pageOffset + i;
