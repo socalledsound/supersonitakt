@@ -122,7 +122,7 @@ export class LaunchpadPro {
       [10, state.isLiveRecording ? 5 : 7],
       [19, state.isPlaying ? 21 : 23],
       [1, state.isRecording ? 5 : 7],
-      [2, state.isPlaying ? 3 : 1],
+      [8, state.isPlaying ? 3 : 1],
       [3, state.isMuteMode ? 53 : 55],
       [50, 7],
     ];

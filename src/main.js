@@ -200,7 +200,7 @@ document.getElementById('boot-btn').onclick = async () => {
           if (state.isRecording) { state.isMuteMode = false; state.isLiveRecording = false; }
           else state.pLockStep = null;
           renderUI();
-        } else if (cc === 2) {
+        } else if (cc === 8) {
           cancelExport();
           stopSeq();
           renderUI();
