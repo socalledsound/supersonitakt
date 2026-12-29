@@ -152,6 +152,32 @@ oledCanvas.onmousedown = (e) => {
 };
 
 // --- Boot Audio + Default Kit + Launchpad Pro ---
+const stemDrop = document.getElementById('stem-drop');
+stemDrop.ondragover = (e) => { e.preventDefault(); stemDrop.classList.add('drag-over'); };
+stemDrop.ondragleave = () => stemDrop.classList.remove('drag-over');
+stemDrop.ondrop = async (e) => {
+  e.preventDefault();
+  stemDrop.classList.remove('drag-over');
+  const status = document.getElementById('status-text');
+  let arrayBuf = null;
+  let label = '';
+  const sndFilename = e.dataTransfer.getData('application/x-snd');
+  if (sndFilename) {
+    const base = import.meta.env.BASE_URL || './';
+    const url = `${base}snds/${sndFilename.split('/').map(encodeURIComponent).join('/')}`;
+    arrayBuf = await (await fetch(url)).arrayBuffer();
+    label = sndFilename;
+  } else if (e.dataTransfer.files[0]) {
+    const file = e.dataTransfer.files[0];
+    arrayBuf = await file.arrayBuffer();
+    label = file.name;
+  }
+  if (!arrayBuf) return;
+  const hits = await engine.analyzeStemTransients(arrayBuf, state, state.selectedTrack);
+  status.textContent = `STEM → T${String(state.selectedTrack + 1).padStart(2, '0')}: ${hits} HITS (${label})`;
+  renderUI();
+};
+
 document.getElementById('boot-btn').onclick = async () => {
   const status = document.getElementById('status-text');
   status.textContent = 'AUDIO: BOOTING SUPERSONIC...';

@@ -222,6 +222,72 @@ export class AudioEngine {
     this._capChunksR = [];
     return blob;
   }
+
+  async analyzeStemTransients(arrayBuf, state, trkIdx, threshold = 0.12) {
+    const ctx = this.audioCtx || new AudioContext();
+    const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const sr = audioBuf.sampleRate;
+    const ch = audioBuf.numberOfChannels;
+    const ch0 = audioBuf.getChannelData(0);
+    const ch1 = ch > 1 ? audioBuf.getChannelData(1) : null;
+    const totalFrames = ch0.length;
+    const hopFrames = Math.max(1, Math.floor(sr * 0.005));
+    const energies = [];
+    let maxE = 0;
+
+    for (let base = 0; base + hopFrames <= totalFrames; base += hopFrames) {
+      let peak = 0;
+      for (let f = 0; f < hopFrames; f++) {
+        const idx = base + f;
+        const s = ch1 ? (Math.abs(ch0[idx]) + Math.abs(ch1[idx])) * 0.5 : Math.abs(ch0[idx]);
+        if (s > peak) peak = s;
+      }
+      energies.push(peak);
+      if (peak > maxE) maxE = peak;
+    }
+
+    const totalSteps = state.numPages * 32;
+    state.pattern[trkIdx] = Array(totalSteps).fill(false);
+    state.pLocks[trkIdx] = Array(totalSteps).fill(null);
+    state.microTiming[trkIdx] = Array(totalSteps).fill(0);
+    if (state.pLockStep !== null) state.pLockStep = null;
+
+    if (maxE <= 0.0001 || energies.length < 3) return 0;
+
+    const winSize = 20;
+    const stepDur = 60 / state.bpm / 4;
+    const minGapSec = 0.06;
+    let lastHitTime = -1;
+    let hitCount = 0;
+    const trk = state.tracks[trkIdx];
+    const baseAmp = trk.mode === 'synth' && trk.synthArgs.amp !== undefined ? trk.synthArgs.amp : (trk.amp ?? 0.8);
+
+    for (let i = 1; i < energies.length - 1; i++) {
+      const e = energies[i];
+      const lo = Math.max(0, i - winSize);
+      const hi = Math.min(energies.length - 1, i + winSize);
+      let sum = 0;
+      for (let j = lo; j <= hi; j++) sum += energies[j];
+      const localAvg = sum / (hi - lo + 1);
+      const t = (i * hopFrames) / sr;
+
+      if (e >= energies[i - 1] && e > energies[i + 1] && e > localAvg * 2.1 && e > maxE * threshold && t - lastHitTime >= minGapSec) {
+        const stepFloat = t / stepDur;
+        const stepIdx = Math.round(stepFloat);
+        const offsetBeats = Math.max(-0.21875, Math.min(0.21875, (stepFloat - stepIdx) * 0.25));
+        if (stepIdx >= 0 && stepIdx < totalSteps) {
+          const normAmp = Math.max(0, Math.min(1, e / maxE));
+          state.pattern[trkIdx][stepIdx] = true;
+          state.microTiming[trkIdx][stepIdx] = offsetBeats;
+          state.pLocks[trkIdx][stepIdx] ||= {};
+          state.pLocks[trkIdx][stepIdx].amp = Math.max(0.05, Math.min(1.5, baseAmp * (0.35 + 0.65 * normAmp)));
+          hitCount++;
+        }
+        lastHitTime = t;
+      }
+    }
+    return hitCount;
+  }
 }
 
 function encodeWav16(chunksL, chunksR, totalFrames, sampleRate) {
