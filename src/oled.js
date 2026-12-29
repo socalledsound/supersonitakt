@@ -29,10 +29,10 @@ export function getEnvNodes(state, trk) {
   const x3 = Math.min(WAVE_RECT.x + WAVE_RECT.w, x2 + ((rel * rate) / dur) * WAVE_RECT.w);
   const yFor = (lvl) => WAVE_RECT.y + WAVE_RECT.h - 4 - Math.max(0, Math.min(1, lvl)) * (WAVE_RECT.h - 8);
   return [
-    { x: x0, y: yFor(trk.envLvls[0]) },
-    { x: x1, y: yFor(trk.envLvls[1]) },
-    { x: x2, y: yFor(trk.envLvls[2]) },
-    { x: x3, y: yFor(trk.envLvls[3]) },
+    { x: x0, y: yFor(getTrackParam(state, state.selectedTrack, 'lvl0') ?? trk.envLvls[0]) },
+    { x: x1, y: yFor(getTrackParam(state, state.selectedTrack, 'lvl1') ?? trk.envLvls[1]) },
+    { x: x2, y: yFor(getTrackParam(state, state.selectedTrack, 'lvl2') ?? trk.envLvls[2]) },
+    { x: x3, y: yFor(getTrackParam(state, state.selectedTrack, 'lvl3') ?? trk.envLvls[3]) },
   ];
 }
 

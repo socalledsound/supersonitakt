@@ -102,23 +102,41 @@ oledCanvas.onmousedown = (e) => {
     const my = (ev.clientY - r.top) * (oledCanvas.height / r.height);
     const dur = Math.max(0.001, trk.duration || 1.0);
     const rate = Math.abs(getTrackParam(state, state.selectedTrack, 'rate') || 1.0);
+    const pStart = getTrackParam(state, state.selectedTrack, 'startPos') || 0;
+    const pAtk = getTrackParam(state, state.selectedTrack, 'atk') || 0.005;
+    const pLen = getTrackParam(state, state.selectedTrack, 'len') || 1.0;
     const newLvl = Math.max(0, Math.min(1, (WAVE_RECT.y + WAVE_RECT.h - 4 - my) / (WAVE_RECT.h - 8)));
-    trk.envLvls[dragEnvNode] = newLvl;
 
-    const x0 = WAVE_RECT.x + (trk.startPos * WAVE_RECT.w);
-    const x1 = x0 + ((trk.atk * rate) / dur) * WAVE_RECT.w;
-    const x2 = x1 + ((trk.len * rate) / dur) * WAVE_RECT.w;
+    const setEnvParam = (key, val) => {
+      if (state.pLockStep !== null) {
+        state.pLocks[state.selectedTrack][state.pLockStep] ||= {};
+        state.pLocks[state.selectedTrack][state.pLockStep][key] = val;
+      } else {
+        trk[key] = val;
+      }
+    };
+
+    if (state.pLockStep !== null) {
+      state.pLocks[state.selectedTrack][state.pLockStep] ||= {};
+      state.pLocks[state.selectedTrack][state.pLockStep][`lvl${dragEnvNode}`] = newLvl;
+    } else {
+      trk.envLvls[dragEnvNode] = newLvl;
+    }
+
+    const x0 = WAVE_RECT.x + (pStart * WAVE_RECT.w);
+    const x1 = x0 + ((pAtk * rate) / dur) * WAVE_RECT.w;
+    const x2 = x1 + ((pLen * rate) / dur) * WAVE_RECT.w;
     if (dragEnvNode === 0) {
-      trk.startPos = Math.max(0, Math.min(0.99, (mx - WAVE_RECT.x) / WAVE_RECT.w));
+      setEnvParam('startPos', Math.max(0, Math.min(0.99, (mx - WAVE_RECT.x) / WAVE_RECT.w)));
     } else if (dragEnvNode === 1) {
       const clampedX = Math.max(x0, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      trk.atk = Math.max(0.001, Math.min(1.0, ((clampedX - x0) / WAVE_RECT.w) * dur / rate));
+      setEnvParam('atk', Math.max(0.001, Math.min(1.0, ((clampedX - x0) / WAVE_RECT.w) * dur / rate)));
     } else if (dragEnvNode === 2) {
       const clampedX = Math.max(x1, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      trk.len = Math.max(0.02, Math.min(dur, ((clampedX - x1) / WAVE_RECT.w) * dur / rate));
+      setEnvParam('len', Math.max(0.02, Math.min(dur * (getTrackParam(state, state.selectedTrack, 'stretch') || 1.0), ((clampedX - x1) / WAVE_RECT.w) * dur / rate)));
     } else if (dragEnvNode === 3) {
       const clampedX = Math.max(x2, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      trk.rel = Math.max(0.005, Math.min(2.0, ((clampedX - x2) / WAVE_RECT.w) * dur / rate));
+      setEnvParam('rel', Math.max(0.005, Math.min(2.0, ((clampedX - x2) / WAVE_RECT.w) * dur / rate)));
     }
     renderUI();
   };
@@ -780,8 +798,203 @@ function renderUI() {
     if (state.isPlaying && g === lastPlayed) el.classList.add('playhead');
   });
 
+  drawKeyboard();
   launchpad.updateLEDs(state);
 }
+
+// --- 3-Octave Virtual + Laptop Keyboard (C0..C8, defaults to C4 in C3..B5) ---
+const kbCanvas = document.getElementById('keyboard');
+let kbBaseOctave = 3;
+let kbOctave = 4;
+const kbActiveNotes = new Set();
+const kbHeldKeys = new Set();
+const WHITE_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+const BLACK_DEFS = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]];
+const KEY_MAP = {
+  a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6,
+  g: 7, y: 8, h: 9, u: 10, j: 11, k: 12,
+  o: 13, l: 14, p: 15, ';': 16, "'": 17,
+};
+const SEMI_TO_CHAR = {
+  0: 'A', 1: 'W', 2: 'S', 3: 'E', 4: 'D', 5: 'F', 6: 'T',
+  7: 'G', 8: 'Y', 9: 'H', 10: 'U', 11: 'J', 12: 'K',
+  13: 'O', 14: 'L', 15: 'P', 16: ';', 17: "'",
+};
+
+function triggerKeyboardNote(midiNote) {
+  const idx = state.selectedTrack;
+  const trk = state.tracks[idx];
+  const freq = 440 * Math.pow(2, (midiNote - 69) / 12);
+  const rateRatio = Math.pow(2, (midiNote - 60) / 12);
+
+  if (state.isLiveRecording) {
+    const elapsedBeats = Math.min(0.25, Math.max(0, ((performance.now() / 1000) - state.lastStepTime) * (state.bpm / 60)));
+    const target = elapsedBeats <= 0.125 ? state.lastPlayedStep : (state.lastPlayedStep + 1) % (state.numPages * STEPS_PER_PAGE);
+    state.pattern[idx][target] = true;
+    state.microTiming[idx][target] = elapsedBeats <= 0.125 ? elapsedBeats : elapsedBeats - 0.25;
+    state.pLocks[idx][target] ||= {};
+    if (trk.mode === 'synth') state.pLocks[idx][target].freq = freq;
+    else if (trk.mode === 'sample') state.pLocks[idx][target].rate = rateRatio;
+    engine.fireTrack(state, idx, target);
+    ensurePlayheadAnim();
+  } else if (state.isRecording && state.pLockStep !== null) {
+    state.pLocks[idx][state.pLockStep] ||= {};
+    if (trk.mode === 'synth') state.pLocks[idx][state.pLockStep].freq = freq;
+    else if (trk.mode === 'sample') state.pLocks[idx][state.pLockStep].rate = rateRatio;
+    engine.fireTrack(state, idx, state.pLockStep);
+    ensurePlayheadAnim();
+  } else {
+    if (trk.mode === 'synth') trk.synthArgs.freq = freq;
+    else if (trk.mode === 'sample') trk.rate = rateRatio;
+    engine.fireTrack(state, idx);
+    ensurePlayheadAnim();
+  }
+}
+
+function drawKeyboard() {
+  if (!kbCanvas) return;
+  const ctx = kbCanvas.getContext('2d');
+  const w = kbCanvas.width;
+  const h = kbCanvas.height;
+  const whiteW = w / 21;
+  const blackW = whiteW * 0.6;
+  const blackH = h * 0.6;
+  ctx.clearRect(0, 0, w, h);
+
+  for (let wIdx = 0; wIdx < 21; wIdx++) {
+    const oct = Math.floor(wIdx / 7);
+    const octNum = kbBaseOctave + oct;
+    const semi = WHITE_SEMIS[wIdx % 7];
+    const midi = (octNum + 1) * 12 + semi;
+    const x = wIdx * whiteW;
+    const isActive = kbActiveNotes.has(midi);
+    const relSemi = midi - (kbOctave + 1) * 12;
+    const keyLbl = SEMI_TO_CHAR[relSemi];
+
+    ctx.fillStyle = isActive ? '#9BE2FF' : (octNum === kbOctave ? '#F2F4F8' : '#CFD4DC');
+    ctx.fillRect(x, 0, whiteW, h);
+    ctx.strokeStyle = '#1B1B1E';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, 0, whiteW, h);
+
+    if (semi === 0) {
+      ctx.fillStyle = '#44505C';
+      ctx.font = 'bold 9px Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`C${octNum}`, x + 3, h - 22);
+    }
+    if (keyLbl) {
+      ctx.fillStyle = '#1B1B1E';
+      ctx.font = 'bold 10px Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(keyLbl, x + whiteW / 2, h - 7);
+    }
+  }
+
+  for (let oct = 0; oct < 3; oct++) {
+    const octNum = kbBaseOctave + oct;
+    for (const [semi, boundary] of BLACK_DEFS) {
+      const midi = (octNum + 1) * 12 + semi;
+      const bx = (oct * 7 + boundary) * whiteW - blackW / 2;
+      const isActive = kbActiveNotes.has(midi);
+      const relSemi = midi - (kbOctave + 1) * 12;
+      const keyLbl = SEMI_TO_CHAR[relSemi];
+
+      ctx.fillStyle = isActive ? '#4DE1FF' : '#181A20';
+      ctx.fillRect(bx, 0, blackW, blackH);
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(bx, 0, blackW, blackH);
+
+      if (keyLbl) {
+        ctx.fillStyle = isActive ? '#000' : '#fff';
+        ctx.font = 'bold 9.5px Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(keyLbl, bx + blackW / 2, blackH - 6);
+      }
+    }
+  }
+
+  ctx.fillStyle = 'rgba(13, 18, 22, 0.85)';
+  ctx.fillRect(w - 122, 4, 118, 18);
+  ctx.fillStyle = '#F5B82E';
+  ctx.font = 'bold 9.5px Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`OCT C${kbOctave} (◀/▶)`, w - 63, 16);
+}
+
+function keyAtPoint(x, y) {
+  const whiteW = kbCanvas.width / 21;
+  const blackW = whiteW * 0.6;
+  const blackH = kbCanvas.height * 0.6;
+  if (y <= blackH) {
+    for (let oct = 0; oct < 3; oct++) {
+      for (const [semi, boundary] of BLACK_DEFS) {
+        const bx = (oct * 7 + boundary) * whiteW - blackW / 2;
+        if (x >= bx && x <= bx + blackW) {
+          return (kbBaseOctave + oct + 1) * 12 + semi;
+        }
+      }
+    }
+  }
+  const wIdx = Math.max(0, Math.min(20, Math.floor(x / whiteW)));
+  const oct = Math.floor(wIdx / 7);
+  return (kbBaseOctave + oct + 1) * 12 + WHITE_SEMIS[wIdx % 7];
+}
+
+let mouseKbNote = null;
+kbCanvas.onmousedown = (e) => {
+  const r = kbCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (kbCanvas.width / r.width);
+  const y = (e.clientY - r.top) * (kbCanvas.height / r.height);
+  mouseKbNote = keyAtPoint(x, y);
+  kbActiveNotes.add(mouseKbNote);
+  triggerKeyboardNote(mouseKbNote);
+  renderUI();
+};
+window.addEventListener('mouseup', () => {
+  if (mouseKbNote !== null) {
+    kbActiveNotes.delete(mouseKbNote);
+    mouseKbNote = null;
+    drawKeyboard();
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    kbOctave = Math.min(8, kbOctave + 1);
+    kbBaseOctave = Math.max(0, Math.min(6, kbOctave - 1));
+    drawKeyboard();
+    return;
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    kbOctave = Math.max(0, kbOctave - 1);
+    kbBaseOctave = Math.max(0, Math.min(6, kbOctave - 1));
+    drawKeyboard();
+    return;
+  }
+  const c = (e.key || '').toLowerCase();
+  const semi = KEY_MAP[c];
+  if (semi !== undefined && !kbHeldKeys.has(c)) {
+    const midi = (kbOctave + 1) * 12 + semi;
+    kbHeldKeys.add(c);
+    kbActiveNotes.add(midi);
+    triggerKeyboardNote(midi);
+    renderUI();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const c = (e.key || '').toLowerCase();
+  const semi = KEY_MAP[c];
+  kbHeldKeys.delete(c);
+  if (semi !== undefined) {
+    for (let o = 0; o <= 9; o++) kbActiveNotes.delete((o + 1) * 12 + semi);
+    drawKeyboard();
+  }
+});
 
 blinkTimer = setInterval(() => {
   if (state.activePreset !== null) {

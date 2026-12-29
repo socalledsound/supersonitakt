@@ -172,8 +172,10 @@ export class AudioEngine {
         'atk', getTrackParam(state, idx, 'atk', step),
         'len', getTrackParam(state, idx, 'len', step),
         'rel', getTrackParam(state, idx, 'rel', step),
-        'lvl0', trk.envLvls[0], 'lvl1', trk.envLvls[1],
-        'lvl2', trk.envLvls[2], 'lvl3', trk.envLvls[3],
+        'lvl0', getTrackParam(state, idx, 'lvl0', step) ?? trk.envLvls[0],
+        'lvl1', getTrackParam(state, idx, 'lvl1', step) ?? trk.envLvls[1],
+        'lvl2', getTrackParam(state, idx, 'lvl2', step) ?? trk.envLvls[2],
+        'lvl3', getTrackParam(state, idx, 'lvl3', step) ?? trk.envLvls[3],
         ...fxArgs
       );
       trk.playStartTime = performance.now() / 1000;

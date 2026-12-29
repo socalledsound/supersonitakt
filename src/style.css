@@ -328,3 +328,11 @@ body {
 .pad.plock-active { background: var(--amber); color: #000; border-color: #ffe066; }
 .pad.muted { border-color: var(--purple); }
 .pad.playhead { background: #3a3a44; color: #fff; }
+
+#keyboard {
+  width: 856px;
+  height: 112px;
+  border: 1px solid #32323a;
+  border-radius: 4px;
+  cursor: pointer;
+}
