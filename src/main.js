@@ -637,6 +637,13 @@ document.getElementById('trk-len-input').onchange = (e) => {
   state.tracks[state.selectedTrack].stepLen = v === total ? null : v;
   renderUI();
 };
+document.getElementById('trk-len-all').onclick = () => {
+  const total = state.numPages * STEPS_PER_PAGE;
+  const v = Math.max(1, Math.min(total, parseInt(document.getElementById('trk-len-input').value, 10) || total));
+  const val = v === total ? null : v;
+  state.tracks.forEach((t) => { t.stepLen = val; });
+  renderUI();
+};
 document.getElementById('ts-num-input').onchange = (e) => {
   state.tsNum = Math.max(1, Math.min(16, parseInt(e.target.value, 10) || 4));
   renderUI();
