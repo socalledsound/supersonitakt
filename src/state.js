@@ -349,6 +349,7 @@ export function createInitialState() {
     },
     isRecording: false,
     isLiveRecording: false,
+    liveCountdown: null,
     isMuteMode: false,
     isPlaying: false,
     exportBars: 4,

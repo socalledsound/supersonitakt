@@ -175,6 +175,17 @@ export function drawOled(canvas, state, dragNode = null) {
       ctx.strokeRect(12 + i * stepW + 1, 144, Math.max(2, stepW - 2), 36);
     }
   }
+
+  if (state.liveCountdown !== null && state.liveCountdown !== undefined) {
+    ctx.fillStyle = 'rgba(13, 18, 22, 0.75)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#FF4D3D';
+    ctx.font = 'bold 82px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(state.liveCountdown), w / 2, h / 2 + 4);
+    ctx.textBaseline = 'alphabetic';
+  }
 }
 
 export { WAVE_RECT };

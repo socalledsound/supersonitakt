@@ -19,6 +19,45 @@ let dragEnvNode = null;
 let nextStepTime = 0;
 let exportSeqTimer = null;
 let exportTailTimer = null;
+let countdownTimer = null;
+
+function cancelCountdown() {
+  if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
+  state.liveCountdown = null;
+}
+
+function toggleLiveMode() {
+  if (state.isLiveRecording || state.liveCountdown !== null) {
+    cancelCountdown();
+    state.isLiveRecording = false;
+    renderUI();
+    return;
+  }
+  state.isRecording = false;
+  state.isMuteMode = false;
+  state.pLockStep = null;
+
+  const beatMs = (60 / state.bpm) * 1000;
+  let count = 4;
+  state.liveCountdown = count;
+  renderUI();
+
+  const tick = () => {
+    count -= 1;
+    if (count >= 1) {
+      state.liveCountdown = count;
+      renderUI();
+      countdownTimer = setTimeout(tick, beatMs);
+    } else {
+      countdownTimer = null;
+      state.liveCountdown = null;
+      state.isLiveRecording = true;
+      startSeq();
+      renderUI();
+    }
+  };
+  countdownTimer = setTimeout(tick, beatMs);
+}
 
 function ensurePlayheadAnim() {
   if (playheadRaf !== null) return;
@@ -146,14 +185,7 @@ document.getElementById('boot-btn').onclick = async () => {
       },
       onCC: (cc) => {
         if (cc === 10) {
-          state.isLiveRecording = !state.isLiveRecording;
-          if (state.isLiveRecording) {
-            state.isRecording = false;
-            state.isMuteMode = false;
-            state.pLockStep = null;
-            startSeq();
-          }
-          renderUI();
+          toggleLiveMode();
         } else if (cc === 19) {
           if (state.isPlaying) {
             state.isPlaying = false;
@@ -403,6 +435,7 @@ function startSeq() {
 }
 
 function stopSeq() {
+  cancelCountdown();
   state.isPlaying = false;
   state.isLiveRecording = false;
   state.currentStep = 0;
@@ -411,16 +444,7 @@ function stopSeq() {
 }
 
 // --- Transport, Page, Preset, FX Buttons ---
-document.getElementById('live-btn').onclick = () => {
-  state.isLiveRecording = !state.isLiveRecording;
-  if (state.isLiveRecording) {
-    state.isRecording = false;
-    state.isMuteMode = false;
-    state.pLockStep = null;
-    startSeq();
-  }
-  renderUI();
-};
+document.getElementById('live-btn').onclick = () => toggleLiveMode();
 document.getElementById('rec-btn').onclick = () => {
   state.isRecording = !state.isRecording;
   if (state.isRecording) { state.isMuteMode = false; state.isLiveRecording = false; }
@@ -688,7 +712,7 @@ function renderUI() {
   document.getElementById('nudge-left').textContent = `◀ ${NUDGE_LABELS[state.nudgeIdx]}`;
   document.getElementById('nudge-right').textContent = `${NUDGE_LABELS[state.nudgeIdx]} ▶`;
   document.getElementById('rec-btn').classList.toggle('active-rec', state.isRecording);
-  document.getElementById('live-btn').classList.toggle('active-rec', state.isLiveRecording);
+  document.getElementById('live-btn').classList.toggle('active-rec', state.isLiveRecording || state.liveCountdown !== null);
   document.getElementById('play-btn').classList.toggle('active-play', state.isPlaying);
   document.getElementById('mute-btn').classList.toggle('active-mute', state.isMuteMode);
   const expBtn = document.getElementById('export-btn');
