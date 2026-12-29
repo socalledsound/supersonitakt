@@ -234,7 +234,19 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  margin-top: -10px;
+}
+
+.kb-mode-btns {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.kb-mode-btns .btn {
+  height: 26px;
+  font-size: 9.5px;
 }
 
 .nudge-cross {
