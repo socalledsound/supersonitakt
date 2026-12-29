@@ -673,13 +673,13 @@ document.getElementById('kb-mode-trig').onclick = () => { state.kbMode = 'trig';
 document.getElementById('kb-mode-steps').onclick = () => { state.kbMode = 'steps'; renderUI(); };
 document.getElementById('kb-mode-pitch').onclick = () => { state.kbMode = 'pitch'; renderUI(); };
 
-// FX buttons (1..4 swappable slots + TRK + MASTER; 2-page support for multi-param FX)
+// FX buttons (MSTR, TRK, then 1..4 swappable slots; 2-page support for multi-param FX)
 const fxBtnsEl = document.getElementById('fx-btns');
-const fxKeys = ['rev', 'eq', 'res', 'del', 'trk', 'master'];
+const fxKeys = ['master', 'trk', 'rev', 'eq', 'res', 'del'];
 const fxEls = fxKeys.map((k, idx) => {
   const b = document.createElement('button');
-  b.className = 'btn';
-  b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+  b.className = (k === 'master' || k === 'trk') ? 'btn fx-mode-btn' : 'btn';
+  b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
   b.onclick = () => {
     if (k === 'trk') {
       state.activeFxEdit = null;
@@ -855,7 +855,7 @@ function renderUI() {
 
   fxEls.forEach((el, idx) => {
     const k = fxKeys[idx];
-    el.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+    el.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
     el.classList.toggle('active-trk', k === 'trk' && state.activeFxEdit === null && !state.isMasterEdit);
     el.classList.toggle('active-fx', (k === 'master' && state.isMasterEdit) || (k !== 'trk' && k !== 'master' && state.activeFxEdit === k));
   });

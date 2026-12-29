@@ -165,7 +165,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 68px);
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 21px;
 }
 
 .knob-slot {
@@ -313,6 +313,10 @@ body {
   font-size: 8.5px;
   line-height: 1.1;
   white-space: pre-line;
+}
+
+.fx-btns .btn.fx-mode-btn {
+  font-size: 10.5px;
 }
 
 .btn {
