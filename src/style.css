@@ -287,6 +287,7 @@ body {
 .btn.func { background: var(--amber); color: #000; }
 .btn.amber-text { color: var(--amber); }
 .btn.cyan-text { color: var(--cyan); }
+.btn.red-text { color: var(--red); }
 .btn.active-rec { background: #3b1c1a; color: var(--red); border-color: var(--red); }
 .btn.active-play { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
 .btn.active-mute { background: var(--purple); color: #000; }

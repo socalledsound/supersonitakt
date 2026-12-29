@@ -632,6 +632,14 @@ document.getElementById('save-btn').onclick = () => {
   a.click();
 };
 document.getElementById('load-btn').onclick = () => document.getElementById('file-loader').click();
+document.getElementById('clear-btn').onclick = () => {
+  const total = state.numPages * STEPS_PER_PAGE;
+  state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));
+  state.pLocks = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(null));
+  state.microTiming = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(0));
+  state.pLockStep = null;
+  renderUI();
+};
 document.getElementById('file-loader').onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
