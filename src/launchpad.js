@@ -124,6 +124,7 @@ export class LaunchpadPro {
       [1, state.isRecording ? 5 : 7],
       [2, state.isPlaying ? 3 : 1],
       [3, state.isMuteMode ? 53 : 55],
+      [50, 7],
     ];
     for (const [cc, col] of ccs) {
       if (this.ccCache[cc] !== col) {

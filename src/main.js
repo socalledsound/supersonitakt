@@ -208,6 +208,13 @@ document.getElementById('boot-btn').onclick = async () => {
           state.isMuteMode = !state.isMuteMode;
           if (state.isMuteMode) { state.isRecording = false; state.pLockStep = null; }
           renderUI();
+        } else if (cc === 50) {
+          const total = state.numPages * STEPS_PER_PAGE;
+          state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));
+          state.pLocks = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(null));
+          state.microTiming = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(0));
+          state.pLockStep = null;
+          renderUI();
         }
       },
     });
