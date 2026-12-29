@@ -159,20 +159,28 @@ export function drawOled(canvas, state, dragNode = null) {
     ctx.fillText(trk.mode === 'synth' ? `SYNTHDEF: \\${trk.synthDef}` : 'DROP AUDIO OR SYNTH ON ANY PAD', w / 2, WAVE_RECT.y + 33);
   }
 
-  // Mini step grid
+  // Mini step grid: up to 4 pages (1/4th height each)
   const stepW = (w - 24) / STEPS_PER_PAGE;
-  const pageOffset = state.editPage * STEPS_PER_PAGE;
   const totalSteps = state.numPages * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + totalSteps) % totalSteps;
-  for (let i = 0; i < STEPS_PER_PAGE; i++) {
-    const g = pageOffset + i;
-    const active = state.pattern[state.selectedTrack][g];
-    ctx.fillStyle = active ? '#FF4D3D' : '#1A2A33';
-    ctx.fillRect(12 + i * stepW + 1, 144, Math.max(2, stepW - 2), 36);
-    if (state.isPlaying && g === lastPlayed) {
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(12 + i * stepW + 1, 144, Math.max(2, stepW - 2), 36);
+  const startPage = state.numPages <= 4 ? 0 : Math.floor(state.editPage / 4) * 4;
+  const rowH = 8;
+  const rowStep = 9.5;
+  for (let rowIdx = 0; rowIdx < 4; rowIdx++) {
+    const p = startPage + rowIdx;
+    if (p >= state.numPages) break;
+    const ry = 143 + rowIdx * rowStep;
+    const isEditRow = p === state.editPage;
+    for (let i = 0; i < STEPS_PER_PAGE; i++) {
+      const g = p * STEPS_PER_PAGE + i;
+      const active = state.pattern[state.selectedTrack][g];
+      ctx.fillStyle = active ? '#FF4D3D' : (isEditRow ? '#1F333E' : '#131E26');
+      ctx.fillRect(12 + i * stepW + 1, ry, Math.max(2, stepW - 2), rowH);
+      if (state.isPlaying && g === lastPlayed) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(12 + i * stepW + 1, ry, Math.max(2, stepW - 2), rowH);
+      }
     }
   }
 
