@@ -24,7 +24,7 @@ export const FX_SEND_SPECS = [
 export const MASTER_SPECS = [
   { key: 'mvol', label: 'M.VOL', min: 0.0, max: 1.5, warp: 'lin', color: '#FF6B6B' },
   { key: 'bpm',  label: 'BPM',   min: 40,  max: 240, warp: 'lin', color: '#FFD166' },
-  { key: 'glen', label: 'G.LEN', min: 4,   max: 64,  warp: 'lin', color: '#00D4FF' },
+  { key: 'glen', label: 'G.LEN', min: 4,   max: 128, warp: 'lin', color: '#00D4FF' },
   null, null, null, null, null,
 ];
 

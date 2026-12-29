@@ -430,7 +430,7 @@ for (let k = 0; k < 16; k++) {
           } else if (spec.key === 'bpm') {
             state.bpm = Math.round(v);
           } else if (spec.key === 'glen') {
-            state.globalTrackLen = Math.max(4, Math.min(64, Math.round(v)));
+            state.globalTrackLen = Math.max(4, Math.min(128, Math.round(v)));
             const totalBefore = state.numPages * STEPS_PER_PAGE;
             if (state.globalTrackLen > totalBefore) {
               state.numPages = Math.min(4, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
