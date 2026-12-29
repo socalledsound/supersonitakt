@@ -21,6 +21,13 @@ export const FX_SEND_SPECS = [
   { key: 'delAmt', label: 'FX4', min: 0, max: 1, warp: 'lin', color: '#FF6BC8' },
 ];
 
+export const MASTER_SPECS = [
+  { key: 'mvol', label: 'M.VOL', min: 0.0, max: 1.5, warp: 'lin', color: '#FF6B6B' },
+  { key: 'bpm',  label: 'BPM',   min: 40,  max: 240, warp: 'lin', color: '#FFD166' },
+  { key: 'glen', label: 'G.LEN', min: 4,   max: 64,  warp: 'lin', color: '#00D4FF' },
+  null, null, null, null, null,
+];
+
 export const FX_DEFS = {
   dtReverb: [
     { key: 'room',  label: 'ROOM', min: 0,   max: 1,     warp: 'lin', def: 0.78,  color: '#6BE5C8' },
@@ -344,6 +351,8 @@ export function createInitialState() {
     selectedTrack: 0,
     activeKnob: null,
     activeFxEdit: null,
+    isMasterEdit: false,
+    globalTrackLen: 16,
     fxKnobPage: 0,
     fxSlotDefs: {
       rev: 'dtReverb',

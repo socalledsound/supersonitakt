@@ -387,23 +387,15 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
   return () => {
     const info = getSpecAndVal();
     if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
-    else drawKnobCanvas(c, info.spec.label, Number(info.val).toFixed(2), unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
+    else {
+      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'glen');
+      const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(2);
+      drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
+    }
   };
 }
 
 const knobDrawers = [];
-knobDrawers.push(attachKnob(
-  document.getElementById('knob-master-vol'),
-  () => ({ spec: { label: 'M.VOL', min: 0, max: 1.5, warp: 'lin', color: '#FFFFFF' }, val: state.masterVol }),
-  (v) => { state.masterVol = v; engine.setMasterVol(v); },
-  'mvol'
-));
-knobDrawers.push(attachKnob(
-  document.getElementById('knob-master-bpm'),
-  () => ({ spec: { label: 'BPM', min: 40, max: 240, warp: 'lin', color: '#00E5A3' }, val: state.bpm }),
-  (v) => { state.bpm = Math.round(v); },
-  'mbpm'
-));
 
 const knobGrid = document.getElementById('knob-grid');
 for (let k = 0; k < 16; k++) {
@@ -417,14 +409,38 @@ for (let k = 0; k < 16; k++) {
       () => {
         const spec = getActiveKnobSpecs(state)[k];
         if (!spec) return null;
-        const val = state.activeFxEdit
-          ? state.fxParams[state.activeFxEdit][spec.key]
-          : getTrackParam(state, state.selectedTrack, spec.key);
+        let val = 0;
+        if (state.isMasterEdit) {
+          if (spec.key === 'mvol') val = state.masterVol;
+          else if (spec.key === 'bpm') val = state.bpm;
+          else if (spec.key === 'glen') val = state.globalTrackLen;
+        } else if (state.activeFxEdit) {
+          val = state.fxParams[state.activeFxEdit][spec.key];
+        } else {
+          val = getTrackParam(state, state.selectedTrack, spec.key);
+        }
         return { spec, val: val ?? 0 };
       },
       (v, spec) => {
         const trk = state.tracks[state.selectedTrack];
-        if (state.activeFxEdit) {
+        if (state.isMasterEdit) {
+          if (spec.key === 'mvol') {
+            state.masterVol = v;
+            engine.setMasterVol(v);
+          } else if (spec.key === 'bpm') {
+            state.bpm = Math.round(v);
+          } else if (spec.key === 'glen') {
+            state.globalTrackLen = Math.max(4, Math.min(64, Math.round(v)));
+            const totalBefore = state.numPages * STEPS_PER_PAGE;
+            if (state.globalTrackLen > totalBefore) {
+              state.numPages = Math.min(4, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
+            }
+            const totalAfter = state.numPages * STEPS_PER_PAGE;
+            state.tracks.forEach((t) => {
+              t.stepLen = state.globalTrackLen === totalAfter ? null : state.globalTrackLen;
+            });
+          }
+        } else if (state.activeFxEdit) {
           state.fxParams[state.activeFxEdit][spec.key] = v;
           engine.setFxParam(state.activeFxEdit, spec.key, v);
         } else if (state.pLockStep !== null) {
@@ -657,18 +673,24 @@ document.getElementById('kb-mode-trig').onclick = () => { state.kbMode = 'trig';
 document.getElementById('kb-mode-steps').onclick = () => { state.kbMode = 'steps'; renderUI(); };
 document.getElementById('kb-mode-pitch').onclick = () => { state.kbMode = 'pitch'; renderUI(); };
 
-// FX buttons (1..4 swappable slots + TRK; 2-page support for multi-param FX)
+// FX buttons (1..4 swappable slots + TRK + MASTER; 2-page support for multi-param FX)
 const fxBtnsEl = document.getElementById('fx-btns');
-const fxKeys = ['rev', 'eq', 'res', 'del', 'trk'];
+const fxKeys = ['rev', 'eq', 'res', 'del', 'trk', 'master'];
 const fxEls = fxKeys.map((k, idx) => {
   const b = document.createElement('button');
   b.className = 'btn';
-  b.textContent = k === 'trk' ? 'TRK' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+  b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
   b.onclick = () => {
     if (k === 'trk') {
       state.activeFxEdit = null;
+      state.isMasterEdit = false;
+      state.fxKnobPage = 0;
+    } else if (k === 'master') {
+      state.isMasterEdit = !state.isMasterEdit;
+      state.activeFxEdit = null;
       state.fxKnobPage = 0;
     } else if (state.activeFxEdit === k) {
+      state.isMasterEdit = false;
       const defName = state.fxSlotDefs[k];
       const numPages = Math.max(1, Math.ceil((FX_DEFS[defName]?.length || 0) / 8));
       if (state.fxKnobPage + 1 < numPages) {
@@ -678,12 +700,13 @@ const fxEls = fxKeys.map((k, idx) => {
         state.fxKnobPage = 0;
       }
     } else {
+      state.isMasterEdit = false;
       state.activeFxEdit = k;
       state.fxKnobPage = 0;
     }
     renderUI();
   };
-  if (k !== 'trk') {
+  if (k !== 'trk' && k !== 'master') {
     b.ondragover = (e) => e.preventDefault();
     b.ondrop = (e) => {
       e.preventDefault();
@@ -832,9 +855,9 @@ function renderUI() {
 
   fxEls.forEach((el, idx) => {
     const k = fxKeys[idx];
-    el.textContent = k === 'trk' ? 'TRK' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
-    el.classList.toggle('active-trk', k === 'trk' && state.activeFxEdit === null);
-    el.classList.toggle('active-fx', k !== 'trk' && state.activeFxEdit === k);
+    el.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx + 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+    el.classList.toggle('active-trk', k === 'trk' && state.activeFxEdit === null && !state.isMasterEdit);
+    el.classList.toggle('active-fx', (k === 'master' && state.isMasterEdit) || (k !== 'trk' && k !== 'master' && state.activeFxEdit === k));
   });
 
   presetEls.forEach((el, p) => {

@@ -1,8 +1,9 @@
-import { STEPS_PER_PAGE, FX_DEFS, SAMPLE_KNOB_SPECS, SYNTH_DEFS, getTrackParam } from './state.js';
+import { STEPS_PER_PAGE, FX_DEFS, SAMPLE_KNOB_SPECS, MASTER_SPECS, SYNTH_DEFS, getTrackParam } from './state.js';
 
-const WAVE_RECT = { x: 12, y: 78, w: 386, h: 58 };
+const WAVE_RECT = { x: 12, y: 78, w: 468, h: 58 };
 
 export function getActiveKnobSpecs(state) {
+  if (state.isMasterEdit) return MASTER_SPECS;
   if (state.activeFxEdit) {
     const defName = state.fxSlotDefs[state.activeFxEdit];
     const allSpecs = FX_DEFS[defName] || [];
@@ -56,9 +57,11 @@ export function drawOled(canvas, state, dragNode = null) {
   // Title
   ctx.textAlign = 'left';
   ctx.font = 'bold 12px Menlo, monospace';
-  ctx.fillStyle = state.activeFxEdit ? '#F5B82E' : '#E6F7FF';
+  ctx.fillStyle = state.isMasterEdit || state.activeFxEdit ? '#F5B82E' : '#E6F7FF';
   let title = 'NO SAMPLE / SYNTH LOADED';
-  if (state.activeFxEdit) {
+  if (state.isMasterEdit) {
+    title = 'MASTER SETTINGS';
+  } else if (state.activeFxEdit) {
     const defName = state.fxSlotDefs[state.activeFxEdit];
     const numPages = Math.max(1, Math.ceil((FX_DEFS[defName]?.length || 0) / 8));
     const pgStr = numPages > 1 ? ` (P${(state.fxKnobPage || 0) + 1}/${numPages})` : '';
@@ -69,9 +72,10 @@ export function drawOled(canvas, state, dragNode = null) {
 
   // Mode / BPM / Page
   ctx.font = '10px Menlo, monospace';
-  ctx.fillStyle = state.activeFxEdit || state.pLockStep !== null ? '#F5B82E' : state.isRecording || state.isLiveRecording ? '#FF4D3D' : '#9BE2FF';
+  ctx.fillStyle = state.isMasterEdit || state.activeFxEdit || state.pLockStep !== null ? '#F5B82E' : state.isRecording || state.isLiveRecording ? '#FF4D3D' : '#9BE2FF';
   let mode = 'READY';
-  if (state.activeFxEdit) mode = `EDIT ${state.activeFxEdit.toUpperCase()}`;
+  if (state.isMasterEdit) mode = 'EDIT MASTER';
+  else if (state.activeFxEdit) mode = `EDIT ${state.activeFxEdit.toUpperCase()}`;
   else if (state.pLockStep !== null) mode = `P-LOCK S${state.pLockStep + 1}`;
   else if (state.isLiveRecording) mode = 'LIVE REC';
   else if (state.isRecording) mode = 'REC STEPS';
@@ -85,9 +89,21 @@ export function drawOled(canvas, state, dragNode = null) {
     if (!info) return;
     const col = k % 4;
     const row = Math.floor(k / 4);
-    const val = state.activeFxEdit ? state.fxParams[state.activeFxEdit][info.key] : getTrackParam(state, state.selectedTrack, info.key);
+    let val = 0;
+    if (state.isMasterEdit) {
+      if (info.key === 'mvol') val = state.masterVol;
+      else if (info.key === 'bpm') val = state.bpm;
+      else if (info.key === 'glen') val = state.globalTrackLen;
+    } else if (state.activeFxEdit) {
+      val = state.fxParams[state.activeFxEdit][info.key];
+    } else {
+      val = getTrackParam(state, state.selectedTrack, info.key);
+    }
+    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'glen')
+      ? String(Math.round(val ?? 0))
+      : (val ?? 0).toFixed(2);
     ctx.fillStyle = state.activeKnob === k ? info.color : '#B8C8D0';
-    ctx.fillText(`${info.label.padEnd(5, ' ')} ${(val ?? 0).toFixed(2)}`, 12 + col * 98, 56 + row * 14);
+    ctx.fillText(`${info.label.padEnd(5, ' ')} ${valStr}`, 12 + col * 118, 56 + row * 14);
   });
 
   // Waveform box

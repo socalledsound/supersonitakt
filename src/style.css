@@ -152,12 +152,6 @@ body {
 .upper-right {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.master-col {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
@@ -171,7 +165,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 68px);
   gap: 10px;
-  margin-top: -6px;
+  margin-top: 6px;
 }
 
 .knob-slot {
@@ -314,10 +308,10 @@ body {
 
 .fx-btns .btn {
   flex: 1;
-  height: 36px;
-  padding: 2px 4px;
-  font-size: 9px;
-  line-height: 1.15;
+  height: 28px;
+  padding: 2px 3px;
+  font-size: 8.5px;
+  line-height: 1.1;
   white-space: pre-line;
 }
 

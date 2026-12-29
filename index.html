@@ -47,14 +47,8 @@
       <section class="upper-area">
         <div class="upper-left">
           <div class="oled-row">
-            <!-- Master Vol & BPM -->
-            <div class="master-col">
-              <div id="knob-master-vol" class="knob-slot"></div>
-              <div id="knob-master-bpm" class="knob-slot"></div>
-            </div>
-
-            <!-- OLED Canvas -->
-            <canvas id="oled" width="410" height="190"></canvas>
+            <!-- OLED Canvas (widened left over former M.VOL / BPM space) -->
+            <canvas id="oled" width="492" height="190"></canvas>
           </div>
 
           <!-- Middle Controls: 10px below OLED -->
@@ -125,10 +119,10 @@
           </div>
         </div>
 
-        <!-- Right Column: 4x4 Knob Grid + FX Buttons underneath -->
+        <!-- Right Column: FX + MASTER Buttons above 4x4 Knob Grid -->
         <div class="upper-right">
-          <div id="knob-grid" class="knob-grid"></div>
           <div id="fx-btns" class="fx-btns"></div>
+          <div id="knob-grid" class="knob-grid"></div>
         </div>
       </section>
 
