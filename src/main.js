@@ -388,7 +388,7 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     const info = getSpecAndVal();
     if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
     else {
-      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'glen');
+      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'gstr' || info.spec.key === 'glen');
       const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(2);
       drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
     }
@@ -407,12 +407,16 @@ for (let k = 0; k < 16; k++) {
     knobDrawers.push(attachKnob(
       slot,
       () => {
-        const spec = getActiveKnobSpecs(state)[k];
-        if (!spec) return null;
+        const baseSpec = getActiveKnobSpecs(state)[k];
+        if (!baseSpec) return null;
+        const spec = (state.isMasterEdit && baseSpec.key === 'gstr')
+          ? { ...baseSpec, max: Math.max(1, (state.globalTrackLen || 16) - 2) }
+          : baseSpec;
         let val = 0;
         if (state.isMasterEdit) {
           if (spec.key === 'mvol') val = state.masterVol;
           else if (spec.key === 'bpm') val = state.bpm;
+          else if (spec.key === 'gstr') val = state.globalStartStep;
           else if (spec.key === 'glen') val = state.globalTrackLen;
         } else if (state.activeFxEdit) {
           val = state.fxParams[state.activeFxEdit][spec.key];
@@ -429,8 +433,11 @@ for (let k = 0; k < 16; k++) {
             engine.setMasterVol(v);
           } else if (spec.key === 'bpm') {
             state.bpm = Math.round(v);
+          } else if (spec.key === 'gstr') {
+            state.globalStartStep = Math.max(0, Math.min(Math.max(0, (state.globalTrackLen || 16) - 2), Math.round(v)));
           } else if (spec.key === 'glen') {
             state.globalTrackLen = Math.max(4, Math.min(128, Math.round(v)));
+            state.globalStartStep = Math.min(state.globalStartStep || 0, Math.max(0, state.globalTrackLen - 2));
             const totalBefore = state.numPages * STEPS_PER_PAGE;
             if (state.globalTrackLen > totalBefore) {
               state.numPages = Math.min(4, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
@@ -495,8 +502,10 @@ function startSeq() {
       state.lastStepTime = now;
       for (let t = 0; t < NUM_TRACKS; t++) {
         const trkLen = Math.max(1, Math.min(total, state.tracks[t].stepLen ?? total));
-        const cur = tick % trkLen;
-        const nxt = (tick + 1) % trkLen;
+        const startStep = Math.max(0, Math.min(Math.max(0, trkLen - 2), state.globalStartStep || 0));
+        const loopLen = Math.max(1, trkLen - startStep);
+        const cur = startStep + (tick % loopLen);
+        const nxt = startStep + ((tick + 1) % loopLen);
         const curOff = state.microTiming[t][cur] || 0;
         const nxtOff = state.microTiming[t][nxt] || 0;
         if (state.pattern[t][cur] && curOff >= 0) {
@@ -875,7 +884,9 @@ function renderUI() {
 
   const pageOffset = state.editPage * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + total) % total;
-  const selLastPlayed = (Math.max(0, state.masterTick - 1)) % selLen;
+  const selStart = Math.max(0, Math.min(Math.max(0, selLen - 2), state.globalStartStep || 0));
+  const selLoopLen = Math.max(1, selLen - selStart);
+  const selLastPlayed = selStart + (Math.max(0, state.masterTick - 1) % selLoopLen);
   const playPage = Math.floor(lastPlayed / STEPS_PER_PAGE);
   const pageLedsEl = document.getElementById('page-leds');
   if (pageLedsEl) {
@@ -896,7 +907,7 @@ function renderUI() {
   padEls.forEach((el, i) => {
     const trk = state.tracks[i];
     const g = pageOffset + i;
-    const inLen = g < selLen;
+    const inLen = g >= selStart && g < selLen;
     el.textContent = state.isRecording ? `${g + 1}` : `${i + 1}\n${trk.name}`;
     el.className = 'pad';
     if (trk.mode === 'sample') el.classList.add('loaded');

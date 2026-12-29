@@ -24,8 +24,9 @@ export const FX_SEND_SPECS = [
 export const MASTER_SPECS = [
   { key: 'mvol', label: 'M.VOL', min: 0.0, max: 1.5, warp: 'lin', color: '#FF6B6B' },
   { key: 'bpm',  label: 'BPM',   min: 40,  max: 240, warp: 'lin', color: '#FFD166' },
+  { key: 'gstr', label: 'G.STR', min: 0,   max: 126, warp: 'lin', color: '#6EEB83' },
   { key: 'glen', label: 'G.LEN', min: 4,   max: 128, warp: 'lin', color: '#00D4FF' },
-  null, null, null, null, null,
+  null, null, null, null,
 ];
 
 export const FX_DEFS = {
@@ -353,6 +354,7 @@ export function createInitialState() {
     activeFxEdit: null,
     isMasterEdit: false,
     globalTrackLen: 16,
+    globalStartStep: 0,
     fxKnobPage: 0,
     fxSlotDefs: {
       rev: 'dtReverb',

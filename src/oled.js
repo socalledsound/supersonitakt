@@ -93,13 +93,14 @@ export function drawOled(canvas, state, dragNode = null) {
     if (state.isMasterEdit) {
       if (info.key === 'mvol') val = state.masterVol;
       else if (info.key === 'bpm') val = state.bpm;
+      else if (info.key === 'gstr') val = state.globalStartStep;
       else if (info.key === 'glen') val = state.globalTrackLen;
     } else if (state.activeFxEdit) {
       val = state.fxParams[state.activeFxEdit][info.key];
     } else {
       val = getTrackParam(state, state.selectedTrack, info.key);
     }
-    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'glen')
+    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'gstr' || info.key === 'glen')
       ? String(Math.round(val ?? 0))
       : (val ?? 0).toFixed(2);
     ctx.fillStyle = state.activeKnob === k ? info.color : '#B8C8D0';
@@ -181,7 +182,9 @@ export function drawOled(canvas, state, dragNode = null) {
   const lastPlayed = (state.currentStep - 1 + totalSteps) % totalSteps;
   const startPage = state.numPages <= 4 ? 0 : Math.floor(state.editPage / 4) * 4;
   const selLen = Math.max(1, Math.min(totalSteps, state.tracks[state.selectedTrack].stepLen ?? totalSteps));
-  const selLastPlayed = (Math.max(0, state.masterTick - 1)) % selLen;
+  const selStart = Math.max(0, Math.min(Math.max(0, selLen - 2), state.globalStartStep || 0));
+  const selLoopLen = Math.max(1, selLen - selStart);
+  const selLastPlayed = selStart + (Math.max(0, state.masterTick - 1) % selLoopLen);
   const rowH = 8;
   const rowStep = 9.5;
   for (let rowIdx = 0; rowIdx < 4; rowIdx++) {
@@ -191,7 +194,7 @@ export function drawOled(canvas, state, dragNode = null) {
     const isEditRow = p === state.editPage;
     for (let i = 0; i < STEPS_PER_PAGE; i++) {
       const g = p * STEPS_PER_PAGE + i;
-      const inLen = g < selLen;
+      const inLen = g >= selStart && g < selLen;
       const active = inLen && state.pattern[state.selectedTrack][g];
       ctx.fillStyle = active ? '#FF4D3D' : (!inLen ? '#090E12' : (isEditRow ? '#1F333E' : '#131E26'));
       ctx.fillRect(12 + i * stepW + 1, ry, Math.max(2, stepW - 2), rowH);
