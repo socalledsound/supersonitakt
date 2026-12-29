@@ -843,13 +843,16 @@ function renderUI() {
 
   const total = state.numPages * STEPS_PER_PAGE;
   const selLen = Math.max(1, Math.min(total, state.tracks[state.selectedTrack].stepLen ?? total));
-  document.getElementById('trk-len-input').max = total;
-  document.getElementById('trk-len-input').value = selLen;
-  document.getElementById('ts-num-input').value = state.tsNum || 4;
+  const trkLenInput = document.getElementById('trk-len-input');
+  const tsNumInput = document.getElementById('ts-num-input');
+  trkLenInput.max = total;
+  if (document.activeElement !== trkLenInput) trkLenInput.value = selLen;
+  if (document.activeElement !== tsNumInput) tsNumInput.value = state.tsNum || 4;
   document.getElementById('ts-den-btn').textContent = `/${state.tsDen || 4}`;
 
   const pageOffset = state.editPage * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + total) % total;
+  const selLastPlayed = (Math.max(0, state.masterTick - 1)) % selLen;
   const playPage = Math.floor(lastPlayed / STEPS_PER_PAGE);
   const pageLedsEl = document.getElementById('page-leds');
   if (pageLedsEl) {
@@ -870,16 +873,20 @@ function renderUI() {
   padEls.forEach((el, i) => {
     const trk = state.tracks[i];
     const g = pageOffset + i;
+    const inLen = g < selLen;
     el.textContent = state.isRecording ? `${g + 1}` : `${i + 1}\n${trk.name}`;
     el.className = 'pad';
     if (trk.mode === 'sample') el.classList.add('loaded');
     if (trk.mode === 'synth') el.classList.add('synth');
+    if (state.isRecording && !inLen) el.style.opacity = '0.3';
+    else el.style.opacity = '1';
     if (!state.isRecording && i === state.selectedTrack) el.classList.add('selected');
-    if (state.isRecording && state.pattern[state.selectedTrack][g]) el.classList.add('step-on');
-    if (state.isRecording && state.pLocks[state.selectedTrack][g]) el.classList.add('plock');
-    if (state.isRecording && state.pLockStep === g) el.classList.add('plock-active');
+    if (state.isRecording && inLen && state.pattern[state.selectedTrack][g]) el.classList.add('step-on');
+    if (state.isRecording && inLen && state.pLocks[state.selectedTrack][g]) el.classList.add('plock');
+    if (state.isRecording && inLen && state.pLockStep === g) el.classList.add('plock-active');
     if (state.mutedTracks[i]) el.classList.add('muted');
-    if (state.isPlaying && g === lastPlayed) el.classList.add('playhead');
+    const isHead = state.isPlaying && (state.isRecording ? (inLen && g === selLastPlayed) : g === lastPlayed);
+    if (isHead) el.classList.add('playhead');
   });
 
   drawKeyboard();
