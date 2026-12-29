@@ -1,0 +1,57 @@
+var o, p;
+o = [
+	Event.prNew,  Array.prNew(4),  Event.prNew,  Array.prNew(16),  
+	ControlSpec.prNew,  LinearWarp.prNew,  "",  ControlSpec.prNew,  
+	ExponentialWarp.prNew,  ControlSpec.prNew,  ExponentialWarp.prNew,  ControlSpec.prNew,  
+	LinearWarp.prNew
+];
+p = [
+	// Event
+	0, [ array: o[1],  size: 1,  
+		proto: nil,  parent: nil,  
+		know: true ],  
+	// Array
+	1, [ 'specs',  o[2],  nil,  nil ],  
+	// Event
+	2, [ array: o[3],  size: 4,  
+		proto: nil,  parent: nil,  
+		know: true ],  
+	// Array
+	3, [ 'verbAmt',  o[4],  'bpf',  o[7],  
+		nil,  nil,  nil,  nil,  
+		nil,  nil,  'decay',  o[9],  
+		'amp',  o[11],  nil,  nil ],  
+	// ControlSpec
+	4, [ minval: 0.0,  maxval: 0.25,  
+		warp: o[5],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 0.25 ],  
+	// LinearWarp
+	5, [ spec: o[4] ],  
+	// ControlSpec
+	7, [ minval: 500,  maxval: 3500,  
+		warp: o[8],  step: 0.0,  
+		default: 500,  units: o[6],  
+		grid: nil,  clipLo: 500,  
+		clipHi: 3500 ],  
+	// ExponentialWarp
+	8, [ spec: o[7] ],  
+	// ControlSpec
+	9, [ minval: 0.05,  maxval: 1.2,  
+		warp: o[10],  step: 0.0,  
+		default: 0.05,  units: o[6],  
+		grid: nil,  clipLo: 0.05,  
+		clipHi: 1.2 ],  
+	// ExponentialWarp
+	10, [ spec: o[9] ],  
+	// ControlSpec
+	11, [ minval: 0.0,  maxval: 1.5,  
+		warp: o[12],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 1.5 ],  
+	// LinearWarp
+	12, [ spec: o[11] ]
+];
+prUnarchive(o,p);

@@ -1,0 +1,30 @@
+{
+  "snds": [
+    "2015murmSnares_4_1.flac",
+    "NDLP-fgas-11.flac",
+    "STDYBFLAT-SHORT2.flac",
+    "hsp_notch_40.flac",
+    "hsp_notch_42.flac",
+    "hsp_notch_56.flac",
+    "hsp_notch_57.flac",
+    "hsp_notch_58.flac",
+    "hsp_notch_59.flac",
+    "hsp_notch_60.flac",
+    "nnDT_4B_18.flac",
+    "nnDT_4B_7.flac",
+    "nttp-Cymb-1.flac",
+    "oC15_GAsCE1_9.flac",
+    "octoCanon_2015_CEGC1_5_mono.flac",
+    "steam-multi-42.flac"
+  ],
+  "base_temp": [
+    "01_nncBass_ind2_72.flac",
+    "02_KICK-ccpCF-s41.flac",
+    "03_2015murmSnares_4_1.flac",
+    "04_NTTP_CYMB3.flac",
+    "05_nttp-Cymb-1.flac",
+    "06_nttp-HH1.flac",
+    "07_hiFCF-tink.flac",
+    "08_roll-bell-1.flac"
+  ]
+}

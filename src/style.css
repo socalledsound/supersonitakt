@@ -1,0 +1,329 @@
+:root {
+  --bg: #1b1b1e;
+  --cap: #26262b;
+  --oled: #0d1216;
+  --red: #ff4d3d;
+  --amber: #f5b82e;
+  --cyan: #9be2ff;
+  --purple: #b36bff;
+  --text: #e5e5ea;
+}
+
+* { box-sizing: border-box; user-select: none; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #111114;
+  color: var(--text);
+  font-family: Menlo, Monaco, monospace;
+}
+
+#app {
+  display: flex;
+  gap: 14px;
+  background: var(--bg);
+  border: 2px solid #32323a;
+  border-radius: 6px;
+  padding: 16px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.palette-panel {
+  display: flex;
+  gap: 10px;
+}
+
+.palette-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.col-title {
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.amber { color: var(--amber); }
+.cyan { color: var(--cyan); }
+
+.drag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 110px;
+  max-height: 740px;
+  overflow-y: auto;
+  background: #141418;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.drag-item {
+  padding: 6px 4px;
+  font-size: 10px;
+  text-align: center;
+  border-radius: 3px;
+  cursor: grab;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drag-item.snd { background: #26221a; color: var(--amber); }
+.drag-item.synth { background: #1c2d35; color: var(--cyan); }
+.drag-item.fx { background: #26221a; color: var(--amber); }
+
+.yellow-divider {
+  width: 2px;
+  background: var(--amber);
+}
+
+.device-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-text {
+  font-size: 11px;
+  color: #8e9aa0;
+}
+
+.upper-area {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.upper-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oled-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.upper-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.master-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#oled {
+  background: var(--oled);
+  border: 2px solid #32323a;
+  cursor: crosshair;
+}
+
+.knob-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 68px);
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.knob-slot {
+  width: 68px;
+  height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: ns-resize;
+}
+
+.mid-controls {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+}
+
+.left-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 170px;
+}
+
+.btn-pair {
+  display: flex;
+  gap: 6px;
+}
+
+.page-leds {
+  display: flex;
+  gap: 6px;
+  min-height: 14px;
+  align-items: center;
+}
+
+.page-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2d2d34;
+}
+
+.page-led.edit { background: var(--amber); box-shadow: 0 0 0 1.5px var(--amber); }
+.page-led.play { background: var(--red); box-shadow: 0 0 0 1.5px #fff; }
+
+.page-preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.transport-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.nudge-cross {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nudge-horiz { display: flex; gap: 6px; }
+.nudge-vert { width: 32px; height: 22px; padding: 0; }
+.nudge-btn { width: 64px; height: 24px; font-size: 9.5px; }
+
+.nudge-export-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.export-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 68px;
+}
+
+.bars-input {
+  width: 100%;
+  height: 24px;
+  background: #141418;
+  color: var(--cyan);
+  border: 1px solid #3c3c46;
+  border-radius: 3px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.export-btn {
+  height: 36px;
+  padding: 0;
+}
+
+.transport-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.transport-btns .btn {
+  height: 36px;
+}
+
+.fx-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.fx-btns .btn {
+  flex: 1;
+  height: 36px;
+  padding: 2px 4px;
+  font-size: 9px;
+  line-height: 1.15;
+  white-space: pre-line;
+}
+
+.btn {
+  background: var(--cap);
+  color: var(--text);
+  border: 1px solid #3c3c46;
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn.small { flex: 1; padding: 6px 0; }
+.btn.boot { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
+.btn.func { background: var(--amber); color: #000; }
+.btn.amber-text { color: var(--amber); }
+.btn.cyan-text { color: var(--cyan); }
+.btn.active-rec { background: #3b1c1a; color: var(--red); border-color: var(--red); }
+.btn.active-play { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
+.btn.active-mute { background: var(--purple); color: #000; }
+.btn.active-fx { background: var(--amber); color: #000; }
+.btn.active-trk { background: var(--cyan); color: #000; }
+.btn.blink { background: var(--amber); color: #000; }
+
+.pad-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 100px);
+  gap: 8px;
+}
+
+.pad {
+  height: 74px;
+  background: var(--cap);
+  color: #7a7a85;
+  border: 2px solid #34343c;
+  border-radius: 4px;
+  padding: 6px;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: bold;
+  text-align: center;
+  word-break: break-all;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.pad.loaded { color: var(--text); background: #2c2e35; }
+.pad.synth { color: var(--text); background: #232b36; }
+.pad.selected { background: #203038; border-color: var(--cyan); }
+.pad.step-on { background: #3b1c1a; color: var(--red); }
+.pad.plock { border-color: var(--amber); }
+.pad.plock-active { background: var(--amber); color: #000; border-color: #ffe066; }
+.pad.muted { border-color: var(--purple); }
+.pad.playhead { background: #3a3a44; color: #fff; }

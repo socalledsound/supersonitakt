@@ -1,0 +1,76 @@
+var o, p;
+o = [
+	Event.prNew,  Array.prNew(4),  Event.prNew,  Array.prNew(24),  
+	ControlSpec.prNew,  LinearWarp.prNew,  "",  ControlSpec.prNew,  
+	LinearWarp.prNew,  ControlSpec.prNew,  ExponentialWarp.prNew,  ControlSpec.prNew,  
+	LinearWarp.prNew,  ControlSpec.prNew,  ExponentialWarp.prNew,  ControlSpec.prNew,  
+	LinearWarp.prNew
+];
+p = [
+	// Event
+	0, [ array: o[1],  size: 1,  
+		proto: nil,  parent: nil,  
+		know: true ],  
+	// Array
+	1, [ 'specs',  o[2],  nil,  nil ],  
+	// Event
+	2, [ array: o[3],  size: 6,  
+		proto: nil,  parent: nil,  
+		know: true ],  
+	// Array
+	3, [ nil,  nil,  'fbGain',  o[4],  
+		nil,  nil,  nil,  nil,  
+		nil,  nil,  nil,  nil,  
+		'verbMix',  o[7],  nil,  nil,  
+		'delay',  o[9],  'spread',  o[11],  
+		'hiCut',  o[13],  'level',  o[15] ],  
+	// ControlSpec
+	4, [ minval: 0.0,  maxval: 0.92,  
+		warp: o[5],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 0.92 ],  
+	// LinearWarp
+	5, [ spec: o[4] ],  
+	// ControlSpec
+	7, [ minval: 0.0,  maxval: 0.6,  
+		warp: o[8],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 0.6 ],  
+	// LinearWarp
+	8, [ spec: o[7] ],  
+	// ControlSpec
+	9, [ minval: 0.05,  maxval: 1.5,  
+		warp: o[10],  step: 0.0,  
+		default: 0.05,  units: o[6],  
+		grid: nil,  clipLo: 0.05,  
+		clipHi: 1.5 ],  
+	// ExponentialWarp
+	10, [ spec: o[9] ],  
+	// ControlSpec
+	11, [ minval: 0.0,  maxval: 0.03,  
+		warp: o[12],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 0.03 ],  
+	// LinearWarp
+	12, [ spec: o[11] ],  
+	// ControlSpec
+	13, [ minval: 800,  maxval: 12000,  
+		warp: o[14],  step: 0.0,  
+		default: 800,  units: o[6],  
+		grid: nil,  clipLo: 800,  
+		clipHi: 12000 ],  
+	// ExponentialWarp
+	14, [ spec: o[13] ],  
+	// ControlSpec
+	15, [ minval: 0.0,  maxval: 1.5,  
+		warp: o[16],  step: 0.0,  
+		default: 0.0,  units: o[6],  
+		grid: nil,  clipLo: 0.0,  
+		clipHi: 1.5 ],  
+	// LinearWarp
+	16, [ spec: o[15] ]
+];
+prUnarchive(o,p);

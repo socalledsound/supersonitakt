@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperSonitakt // Web Groovebox</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <script>
+    if (!window.crossOriginIsolated && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./coi-serviceworker.js').then((reg) => {
+        if (reg.active && !navigator.serviceWorker.controller) window.location.reload();
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          nw?.addEventListener('statechange', () => {
+            if (nw.state === 'activated' && !navigator.serviceWorker.controller) window.location.reload();
+          });
+        });
+      }).catch((e) => console.warn('COI SW failed:', e));
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Left Sidebar: SNDS & SYNTHS -->
+    <aside class="palette-panel">
+      <div class="palette-col">
+        <div class="col-title amber">SNDS</div>
+        <div id="snds-list" class="drag-list"></div>
+      </div>
+      <div class="palette-col">
+        <div class="col-title cyan">SYNTHS</div>
+        <div id="synths-list" class="drag-list"></div>
+      </div>
+    </aside>
+
+    <div class="yellow-divider"></div>
+
+    <!-- Main Hardware Surface -->
+    <main class="device-main">
+      <header class="top-bar">
+        <button id="boot-btn" class="btn boot">BOOT AUDIO</button>
+        <span id="status-text" class="status-text">AUDIO: IDLE (CLICK BOOT)</span>
+      </header>
+
+      <section class="upper-area">
+        <div class="upper-left">
+          <div class="oled-row">
+            <!-- Master Vol & BPM -->
+            <div class="master-col">
+              <div id="knob-master-vol" class="knob-slot"></div>
+              <div id="knob-master-bpm" class="knob-slot"></div>
+            </div>
+
+            <!-- OLED Canvas -->
+            <canvas id="oled" width="410" height="190"></canvas>
+          </div>
+
+          <!-- Middle Controls: 10px below OLED -->
+          <div class="mid-controls">
+            <div class="left-controls">
+              <div class="btn-pair">
+                <button id="save-btn" class="btn amber-text">SAVE</button>
+                <button id="load-btn" class="btn cyan-text">LOAD</button>
+              </div>
+              <div id="page-leds" class="page-leds"></div>
+              <div class="page-preset-grid">
+                <div class="btn-pair">
+                  <button id="minus-page-btn" class="btn small">-</button>
+                  <button id="plus-page-btn" class="btn small">+</button>
+                </div>
+                <button id="preset-recall-btn" class="btn">RECALL</button>
+                <button id="page-btn" class="btn amber-text">PAGE</button>
+                <button id="preset-save-btn" class="btn">SAVE</button>
+              </div>
+              <div id="preset-btns" class="preset-row"></div>
+              <div class="btn-pair">
+                <button id="func-btn" class="btn func">FUNC</button>
+                <button id="mute-btn" class="btn">MUTE</button>
+              </div>
+            </div>
+
+            <div class="transport-col">
+              <div class="nudge-export-row">
+                <div class="nudge-cross">
+                  <button id="nudge-up" class="btn nudge-vert">∧</button>
+                  <div class="nudge-horiz">
+                    <button id="nudge-left" class="btn nudge-btn">◀ 1/32</button>
+                    <button id="nudge-right" class="btn nudge-btn">1/32 ▶</button>
+                  </div>
+                  <button id="nudge-down" class="btn nudge-vert">∨</button>
+                </div>
+                <div class="export-col">
+                  <div class="col-title amber">BARS</div>
+                  <input id="export-bars" class="bars-input" type="number" min="1" max="64" value="4" />
+                  <button id="export-btn" class="btn amber-text export-btn">EXPORT</button>
+                </div>
+              </div>
+              <div class="transport-btns">
+                <button id="live-btn" class="btn">●▷ LIVE</button>
+                <button id="rec-btn" class="btn">○ REC</button>
+                <button id="play-btn" class="btn">▷ PLAY</button>
+                <button id="stop-btn" class="btn">□ STOP</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 4x4 Knob Grid + FX Buttons underneath -->
+        <div class="upper-right">
+          <div id="knob-grid" class="knob-grid"></div>
+          <div id="fx-btns" class="fx-btns"></div>
+        </div>
+      </section>
+
+      <!-- 32 Trigger / Step Pads (4 rows of 8) -->
+      <section id="pad-grid" class="pad-grid"></section>
+    </main>
+
+    <div class="yellow-divider"></div>
+
+    <!-- Right Sidebar: FX -->
+    <aside class="palette-panel">
+      <div class="palette-col">
+        <div class="col-title amber">FX</div>
+        <div id="fx-list" class="drag-list"></div>
+      </div>
+    </aside>
+  </div>
+  <input id="file-loader" type="file" accept=".json" hidden />
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

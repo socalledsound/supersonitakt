@@ -1,0 +1,286 @@
+import { SuperSonic } from 'supersonic-scsynth';
+import { FX_DEFS, SYNTH_DEFS, defaultsForFx, getTrackParam } from './state.js';
+
+const ALL_SYNTHDEFS = [
+  'dtSampleMono', 'dtSampleStereo', 'dtMaster',
+  ...Object.keys(FX_DEFS),
+  ...Object.keys(SYNTH_DEFS),
+];
+
+const FX_BUS = { rev: 16, eq: 18, res: 20, del: 22, master: 24 };
+const FX_NODE = { rev: 100, eq: 101, res: 102, del: 103, master: 104 };
+const GROUP_SRC = 10;
+const GROUP_FX = 11;
+const GROUP_MASTER = 12;
+
+export class AudioEngine {
+  constructor() {
+    this.sonic = null;
+    this.ready = false;
+    this.audioCtx = null;
+    this._capProc = null;
+    this._capMute = null;
+    this._capChunksL = [];
+    this._capChunksR = [];
+  }
+
+  async init(state) {
+    const base = import.meta.env.BASE_URL || './';
+    this.sonic = new SuperSonic({
+      baseURL: `${base}supersonic/dist/`,
+      coreBaseURL: `${base}supersonic/core/`,
+      synthdefBaseURL: `${base}synthdefs/`,
+      sampleBaseURL: `${base}snds/`,
+    });
+    await this.sonic.init();
+    this.audioCtx = this.sonic.audioContext || new AudioContext();
+
+    for (const defName of ALL_SYNTHDEFS) {
+      await this.sonic.loadSynthDef(defName);
+    }
+
+    // Create source -> FX -> master group hierarchy
+    this.sonic.send('/g_new', GROUP_SRC, 0, 0);
+    this.sonic.send('/g_new', GROUP_FX, 3, GROUP_SRC);
+    this.sonic.send('/g_new', GROUP_MASTER, 3, GROUP_FX);
+
+    // Spawn persistent FX & master synths
+    for (const slotKey of ['rev', 'eq', 'res', 'del']) {
+      const defName = state.fxSlotDefs[slotKey];
+      const args = Object.entries(state.fxParams[slotKey]).flat();
+      this.sonic.send('/s_new', defName, FX_NODE[slotKey], 0, GROUP_FX, 'inBus', FX_BUS[slotKey], 'out', FX_BUS.master, ...args);
+    }
+    this.sonic.send('/s_new', 'dtMaster', FX_NODE.master, 0, GROUP_MASTER, 'inBus', FX_BUS.master, 'out', 0, 'vol', state.masterVol);
+
+    this.ready = true;
+  }
+
+  setMasterVol(vol) {
+    if (!this.ready) return;
+    this.sonic.send('/n_set', FX_NODE.master, 'vol', vol);
+  }
+
+  setFxParam(fxKey, param, val) {
+    if (!this.ready) return;
+    this.sonic.send('/n_set', FX_NODE[fxKey], param, val);
+  }
+
+  swapFxSlot(state, slotKey, fxDefName) {
+    if (!FX_DEFS[fxDefName]) return;
+    const params = defaultsForFx(fxDefName);
+    state.fxSlotDefs[slotKey] = fxDefName;
+    state.fxParams[slotKey] = params;
+    state.activeFxEdit = slotKey;
+    state.fxKnobPage = 0;
+
+    if (this.ready) {
+      this.sonic.send('/n_free', FX_NODE[slotKey]);
+      const args = Object.entries(params).flat();
+      this.sonic.send('/s_new', fxDefName, FX_NODE[slotKey], 0, GROUP_FX, 'inBus', FX_BUS[slotKey], 'out', FX_BUS.master, ...args);
+    }
+  }
+
+  async loadSampleFile(track, file) {
+    const arrayBuf = await file.arrayBuffer();
+    const ctx = this.audioCtx || new AudioContext();
+    const audioBuf = await ctx.decodeAudioData(arrayBuf);
+    const numChannels = Math.min(2, audioBuf.numberOfChannels);
+    const duration = audioBuf.duration;
+    const waveform = extractPeaks(audioBuf, 128);
+
+    track.mode = 'sample';
+    track.name = file.name;
+    track.duration = duration;
+    track.numChannels = numChannels;
+    track.waveform = waveform;
+    track.len = Math.max(0.02, duration);
+    track.synthDef = null;
+
+    if (this.ready) {
+      await this.sonic.loadSample(track.bufnum, arrayBuf);
+    }
+  }
+
+  async loadSampleUrl(track, filename) {
+    const base = import.meta.env.BASE_URL || './';
+    const url = `${base}snds/${filename.split('/').map(encodeURIComponent).join('/')}`;
+    const res = await fetch(url);
+    const arrayBuf = await res.arrayBuffer();
+    const ctx = this.audioCtx || new AudioContext();
+    const audioBuf = await ctx.decodeAudioData(arrayBuf);
+    const numChannels = Math.min(2, audioBuf.numberOfChannels);
+    const duration = audioBuf.duration;
+
+    track.mode = 'sample';
+    track.name = filename.split('/').pop();
+    track.duration = duration;
+    track.numChannels = numChannels;
+    track.waveform = extractPeaks(audioBuf, 128);
+    track.len = Math.max(0.02, duration);
+    track.synthDef = null;
+
+    if (this.ready) {
+      await this.sonic.loadSample(track.bufnum, filename);
+    }
+  }
+
+  loadSynthDef(track, defName) {
+    const specs = SYNTH_DEFS[defName];
+    if (!specs) return;
+    track.mode = 'synth';
+    track.name = `\\${defName.toUpperCase()}`;
+    track.synthDef = defName;
+    track.waveform = null;
+    track.duration = 0;
+    track.synthArgs = {};
+    for (const s of specs) {
+      track.synthArgs[s.key] = s.def;
+    }
+  }
+
+  fireTrack(state, idx, step = null) {
+    if (!this.ready || state.mutedTracks[idx]) return;
+    const trk = state.tracks[idx];
+    const prob = getTrackParam(state, idx, 'prob', step) ?? 100;
+    if (step !== null && Math.random() * 100 >= prob) return;
+
+    const fxArgs = [
+      'out', FX_BUS.master,
+      'revBus', FX_BUS.rev, 'eqBus', FX_BUS.eq, 'resBus', FX_BUS.res, 'delBus', FX_BUS.del,
+      'revAmt', getTrackParam(state, idx, 'revAmt', step),
+      'eqAmt', getTrackParam(state, idx, 'eqAmt', step),
+      'resAmt', getTrackParam(state, idx, 'resAmt', step),
+      'delAmt', getTrackParam(state, idx, 'delAmt', step),
+    ];
+
+    if (trk.mode === 'synth' && trk.synthDef) {
+      const specs = SYNTH_DEFS[trk.synthDef] || [];
+      const synthArgs = specs.flatMap((s) => [s.key, getTrackParam(state, idx, s.key, step)]);
+      this.sonic.send('/s_new', trk.synthDef, -1, 0, GROUP_SRC, ...fxArgs, ...synthArgs);
+    } else if (trk.mode === 'sample' && trk.duration > 0) {
+      const defName = trk.numChannels === 1 ? 'dtSampleMono' : 'dtSampleStereo';
+      const pStart = getTrackParam(state, idx, 'startPos', step);
+      const pRate = getTrackParam(state, idx, 'rate', step);
+      const pStretch = getTrackParam(state, idx, 'stretch', step) ?? 1.0;
+      this.sonic.send(
+        '/s_new', defName, -1, 0, GROUP_SRC,
+        'bufnum', trk.bufnum,
+        'amp', getTrackParam(state, idx, 'amp', step),
+        'rate', pRate,
+        'stretch', pStretch,
+        'startPos', pStart,
+        'atk', getTrackParam(state, idx, 'atk', step),
+        'len', getTrackParam(state, idx, 'len', step),
+        'rel', getTrackParam(state, idx, 'rel', step),
+        'lvl0', trk.envLvls[0], 'lvl1', trk.envLvls[1],
+        'lvl2', trk.envLvls[2], 'lvl3', trk.envLvls[3],
+        ...fxArgs
+      );
+      trk.playStartTime = performance.now() / 1000;
+      trk.playStartPos = pStart;
+      trk.playRate = Math.abs(pStretch - 1.0) > 0.005 ? 1 / pStretch : pRate;
+    }
+  }
+
+  startWavCapture() {
+    if (!this.ready || !this.sonic?.node || !this.audioCtx) return false;
+    this._capChunksL = [];
+    this._capChunksR = [];
+    const proc = this.audioCtx.createScriptProcessor(4096, 2, 2);
+    const mute = this.audioCtx.createGain();
+    mute.gain.value = 0;
+    proc.onaudioprocess = (ev) => {
+      const inL = ev.inputBuffer.getChannelData(0);
+      const inR = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : inL;
+      this._capChunksL.push(new Float32Array(inL));
+      this._capChunksR.push(new Float32Array(inR));
+    };
+    this.sonic.node.connect(proc);
+    proc.connect(mute);
+    mute.connect(this.audioCtx.destination);
+    this._capProc = proc;
+    this._capMute = mute;
+    return true;
+  }
+
+  stopWavCapture() {
+    if (this._capProc && this.sonic?.node) {
+      try { this.sonic.node.disconnect(this._capProc); } catch (_) {}
+      try { this._capProc.disconnect(); } catch (_) {}
+      try { this._capMute?.disconnect(); } catch (_) {}
+    }
+    this._capProc = null;
+    this._capMute = null;
+
+    const sampleRate = this.audioCtx?.sampleRate || 48000;
+    const totalLen = this._capChunksL.reduce((acc, c) => acc + c.length, 0);
+    if (totalLen === 0) return null;
+    const blob = encodeWav16(this._capChunksL, this._capChunksR, totalLen, sampleRate);
+    this._capChunksL = [];
+    this._capChunksR = [];
+    return blob;
+  }
+}
+
+function encodeWav16(chunksL, chunksR, totalFrames, sampleRate) {
+  const numChannels = 2;
+  const byteLength = 44 + totalFrames * numChannels * 2;
+  const buf = new ArrayBuffer(byteLength);
+  const view = new DataView(buf);
+
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, byteLength - 8, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * numChannels * 2, true);
+  view.setUint16(32, numChannels * 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, totalFrames * numChannels * 2, true);
+
+  let offset = 44;
+  for (let c = 0; c < chunksL.length; c++) {
+    const l = chunksL[c];
+    const r = chunksR[c];
+    for (let i = 0; i < l.length; i++) {
+      const sL = Math.max(-1, Math.min(1, l[i]));
+      const sR = Math.max(-1, Math.min(1, r[i]));
+      view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+      view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+      offset += 4;
+    }
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function extractPeaks(audioBuf, numBins) {
+  const ch0 = audioBuf.getChannelData(0);
+  const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
+  const total = ch0.length;
+  const peaks = new Float32Array(numBins);
+  let maxPeak = 0;
+
+  for (let b = 0; b < numBins; b++) {
+    const start = Math.floor((b / numBins) * total);
+    const end = Math.max(start + 1, Math.floor(((b + 1) / numBins) * total));
+    let p = 0;
+    const step = Math.max(1, Math.floor((end - start) / 64));
+    for (let i = start; i < end; i += step) {
+      const v = Math.max(Math.abs(ch0[i]), ch1 ? Math.abs(ch1[i]) : 0);
+      if (v > p) p = v;
+    }
+    peaks[b] = p;
+    if (p > maxPeak) maxPeak = p;
+  }
+  if (maxPeak > 0) {
+    for (let b = 0; b < numBins; b++) peaks[b] /= maxPeak;
+  }
+  return peaks;
+}
