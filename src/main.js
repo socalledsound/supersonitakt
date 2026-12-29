@@ -1019,6 +1019,26 @@ const GRID_KEY_MAP = {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.code === 'Space' || e.key === ' ') {
+    e.preventDefault();
+    if (e.metaKey) {
+      state.isRecording = !state.isRecording;
+      if (state.isRecording) { state.isMuteMode = false; state.isLiveRecording = false; }
+      else state.pLockStep = null;
+      renderUI();
+    } else if (e.ctrlKey) {
+      toggleLiveMode();
+    } else {
+      if (state.isPlaying) {
+        cancelExport();
+        stopSeq();
+      } else {
+        startSeq();
+      }
+      renderUI();
+    }
+    return;
+  }
   const c = (e.key || '').toLowerCase();
   if (state.kbMode === 'pitch') {
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
