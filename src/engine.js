@@ -309,7 +309,9 @@ export class AudioEngine {
     const minGapSec = 0.04;
     let lastHitTime = -1;
     let hitCount = 0;
+    let refMidi = null;
     const trk = state.tracks[trkIdx];
+    const baseRate = trk.rate ?? 1.0;
     const baseAmp = trk.mode === 'synth' && trk.synthArgs.amp !== undefined ? trk.synthArgs.amp : (trk.amp ?? 0.8);
 
     for (let i = 1; i < energies.length - 1; i++) {
@@ -344,10 +346,11 @@ export class AudioEngine {
           if (extractPitch) {
             const midi = detectPitchAt(onsetIdx * hopFrames);
             if (midi !== null) {
+              if (refMidi === null) refMidi = midi;
               if (trk.mode === 'synth') {
                 state.pLocks[trkIdx][chosenIdx].freq = 440 * Math.pow(2, (midi - 69) / 12);
               } else if (trk.mode === 'sample') {
-                state.pLocks[trkIdx][chosenIdx].rate = Math.pow(2, (midi - 60) / 12);
+                state.pLocks[trkIdx][chosenIdx].rate = Math.max(0.25, Math.min(4.0, baseRate * Math.pow(2, (midi - refMidi) / 12)));
               }
             }
           }
