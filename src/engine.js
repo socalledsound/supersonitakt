@@ -223,7 +223,7 @@ export class AudioEngine {
     return blob;
   }
 
-  async analyzeStemTransients(arrayBuf, state, trkIdx, threshold = 0.12) {
+  async analyzeStemTransients(arrayBuf, state, trkIdx, threshold = 0.12, extractPitch = false) {
     const ctx = this.audioCtx || new AudioContext();
     const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
     const sr = audioBuf.sampleRate;
@@ -234,6 +234,45 @@ export class AudioEngine {
     const hopFrames = Math.max(1, Math.floor(sr * 0.002));
     const energies = [];
     let maxE = 0;
+
+    const detectPitchAt = (onsetFrame) => {
+      const startFrame = Math.min(totalFrames - 1, onsetFrame + Math.floor(sr * 0.012));
+      const winFrames = Math.floor(sr * 0.035);
+      const maxLag = Math.min(winFrames - 1, Math.ceil(sr / 55));
+      const minLag = Math.max(4, Math.floor(sr / 1800));
+      const avail = Math.min(winFrames + maxLag, totalFrames - startFrame);
+      if (avail <= minLag * 3) return null;
+      const w = Math.min(winFrames, avail - maxLag);
+      const cmnd = new Float32Array(maxLag + 1);
+      cmnd[0] = 1;
+      let runSum = 0;
+      const mono = (idx) => (ch1 ? (ch0[idx] + ch1[idx]) * 0.5 : ch0[idx]);
+      for (let lag = 1; lag <= maxLag; lag++) {
+        let d = 0;
+        for (let j = 0; j < w; j++) {
+          const diff = mono(startFrame + j) - mono(startFrame + j + lag);
+          d += diff * diff;
+        }
+        runSum += d;
+        cmnd[lag] = runSum > 1e-9 ? (d * lag) / runSum : 1;
+      }
+      let bestLag = null;
+      let minCmnd = 1;
+      let minCmndLag = null;
+      for (let lag = minLag; lag < maxLag; lag++) {
+        if (cmnd[lag] < minCmnd) {
+          minCmnd = cmnd[lag];
+          minCmndLag = lag;
+        }
+        if (bestLag === null && cmnd[lag] < 0.25 && cmnd[lag] <= cmnd[lag - 1] && cmnd[lag] < cmnd[lag + 1]) {
+          bestLag = lag;
+        }
+      }
+      if (bestLag === null && minCmnd < 0.45) bestLag = minCmndLag;
+      if (bestLag === null) return null;
+      const freq = sr / bestLag;
+      return Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(freq / 440))));
+    };
 
     for (let base = 0; base + hopFrames <= totalFrames; base += hopFrames) {
       let peak = 0;
@@ -302,6 +341,16 @@ export class AudioEngine {
           state.microTiming[trkIdx][chosenIdx] = offsetBeats;
           state.pLocks[trkIdx][chosenIdx] ||= {};
           state.pLocks[trkIdx][chosenIdx].amp = Math.max(0.05, Math.min(1.5, baseAmp * (0.35 + 0.65 * normAmp)));
+          if (extractPitch) {
+            const midi = detectPitchAt(onsetIdx * hopFrames);
+            if (midi !== null) {
+              if (trk.mode === 'synth') {
+                state.pLocks[trkIdx][chosenIdx].freq = 440 * Math.pow(2, (midi - 69) / 12);
+              } else if (trk.mode === 'sample') {
+                state.pLocks[trkIdx][chosenIdx].rate = Math.pow(2, (midi - 60) / 12);
+              }
+            }
+          }
           hitCount++;
         }
         lastHitTime = peakT;

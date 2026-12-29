@@ -118,6 +118,19 @@ body {
   color: #fff;
 }
 
+.stem-drop.melody {
+  margin-left: 0;
+  background: #221c14;
+  color: var(--amber);
+  border-color: #66522e;
+}
+
+.stem-drop.melody.drag-over {
+  background: #352b1c;
+  border-color: var(--amber);
+  color: #fff;
+}
+
 .upper-area {
   display: flex;
   gap: 18px;
