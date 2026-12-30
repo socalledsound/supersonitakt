@@ -362,7 +362,7 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     const info = getSpecAndVal();
     if (!info) return;
     const isMicro = microKnobs.has(id);
-    const norm = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / (isMicro ? 6000 : 120)));
+    const norm = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / (isMicro ? 1200 : 120)));
     let val = mapSpec(info.spec, norm);
     if (info.spec.step && !isMicro) val = Math.round(val / info.spec.step) * info.spec.step;
     onChange(val, info.spec);
