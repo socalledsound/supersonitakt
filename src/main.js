@@ -124,20 +124,22 @@ oledCanvas.onmousedown = (e) => {
       trk.envLvls[dragEnvNode] = newLvl;
     }
 
-    const x0 = WAVE_RECT.x + (pStart * WAVE_RECT.w);
-    const x1 = x0 + ((pAtk * rate) / dur) * WAVE_RECT.w;
-    const x2 = x1 + ((pLen * rate) / dur) * WAVE_RECT.w;
+    const isRev = (trk.sampleEngine || 'main') === 'reverse';
+    const x0 = isRev ? WAVE_RECT.x + ((1 - pStart) * WAVE_RECT.w) : WAVE_RECT.x + (pStart * WAVE_RECT.w);
+    const x1 = isRev ? x0 - ((pAtk * rate) / dur) * WAVE_RECT.w : x0 + ((pAtk * rate) / dur) * WAVE_RECT.w;
+    const x2 = isRev ? x1 - ((pLen * rate) / dur) * WAVE_RECT.w : x1 + ((pLen * rate) / dur) * WAVE_RECT.w;
     if (dragEnvNode === 0) {
-      setEnvParam('startPos', Math.max(0, Math.min(0.99, (mx - WAVE_RECT.x) / WAVE_RECT.w)));
+      const normX = (mx - WAVE_RECT.x) / WAVE_RECT.w;
+      setEnvParam('startPos', Math.max(0, Math.min(0.99, isRev ? 1 - normX : normX)));
     } else if (dragEnvNode === 1) {
-      const clampedX = Math.max(x0, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      setEnvParam('atk', Math.max(0.001, Math.min(1.0, ((clampedX - x0) / WAVE_RECT.w) * dur / rate)));
+      const dx = isRev ? x0 - Math.max(WAVE_RECT.x, Math.min(x0, mx)) : Math.max(x0, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx)) - x0;
+      setEnvParam('atk', Math.max(0.001, Math.min(1.0, (dx / WAVE_RECT.w) * dur / rate)));
     } else if (dragEnvNode === 2) {
-      const clampedX = Math.max(x1, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      setEnvParam('len', Math.max(0.02, Math.min(dur * (getTrackParam(state, state.selectedTrack, 'stretch') || 1.0), ((clampedX - x1) / WAVE_RECT.w) * dur / rate)));
+      const dx = isRev ? x1 - Math.max(WAVE_RECT.x, Math.min(x1, mx)) : Math.max(x1, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx)) - x1;
+      setEnvParam('len', Math.max(0.02, Math.min(dur * (getTrackParam(state, state.selectedTrack, 'stretch') || 1.0), (dx / WAVE_RECT.w) * dur / rate)));
     } else if (dragEnvNode === 3) {
-      const clampedX = Math.max(x2, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx));
-      setEnvParam('rel', Math.max(0.005, Math.min(2.0, ((clampedX - x2) / WAVE_RECT.w) * dur / rate)));
+      const dx = isRev ? x2 - Math.max(WAVE_RECT.x, Math.min(x2, mx)) : Math.max(x2, Math.min(WAVE_RECT.x + WAVE_RECT.w, mx)) - x2;
+      setEnvParam('rel', Math.max(0.005, Math.min(2.0, (dx / WAVE_RECT.w) * dur / rate)));
     }
     renderUI();
   };

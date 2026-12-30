@@ -24,10 +24,11 @@ export function getEnvNodes(state, trk) {
   const atk = getTrackParam(state, state.selectedTrack, 'atk') || 0.005;
   const len = getTrackParam(state, state.selectedTrack, 'len') || 1.0;
   const rel = getTrackParam(state, state.selectedTrack, 'rel') || 0.05;
-  const x0 = WAVE_RECT.x + p0 * WAVE_RECT.w;
-  const x1 = Math.min(WAVE_RECT.x + WAVE_RECT.w, x0 + ((atk * rate) / dur) * WAVE_RECT.w);
-  const x2 = Math.min(WAVE_RECT.x + WAVE_RECT.w, x1 + ((len * rate) / dur) * WAVE_RECT.w);
-  const x3 = Math.min(WAVE_RECT.x + WAVE_RECT.w, x2 + ((rel * rate) / dur) * WAVE_RECT.w);
+  const isRev = (trk.sampleEngine || 'main') === 'reverse';
+  const x0 = isRev ? WAVE_RECT.x + (1 - p0) * WAVE_RECT.w : WAVE_RECT.x + p0 * WAVE_RECT.w;
+  const x1 = isRev ? Math.max(WAVE_RECT.x, x0 - ((atk * rate) / dur) * WAVE_RECT.w) : Math.min(WAVE_RECT.x + WAVE_RECT.w, x0 + ((atk * rate) / dur) * WAVE_RECT.w);
+  const x2 = isRev ? Math.max(WAVE_RECT.x, x1 - ((len * rate) / dur) * WAVE_RECT.w) : Math.min(WAVE_RECT.x + WAVE_RECT.w, x1 + ((len * rate) / dur) * WAVE_RECT.w);
+  const x3 = isRev ? Math.max(WAVE_RECT.x, x2 - ((rel * rate) / dur) * WAVE_RECT.w) : Math.min(WAVE_RECT.x + WAVE_RECT.w, x2 + ((rel * rate) / dur) * WAVE_RECT.w);
   const yFor = (lvl) => WAVE_RECT.y + WAVE_RECT.h - 4 - Math.max(0, Math.min(1, lvl)) * (WAVE_RECT.h - 8);
   return [
     { x: x0, y: yFor(getTrackParam(state, state.selectedTrack, 'lvl0') ?? trk.envLvls[0]) },
@@ -122,16 +123,27 @@ export function drawOled(canvas, state, dragNode = null) {
     const nodes = getEnvNodes(state, trk);
     const dur = Math.max(0.001, trk.duration);
     const rate = Math.abs(getTrackParam(state, state.selectedTrack, 'rate') || 1);
-    const p0 = getTrackParam(state, state.selectedTrack, 'startPos') || 0;
-    const p1 = p0 + (getTrackParam(state, state.selectedTrack, 'atk') * rate) / dur;
-    const p2 = p1 + (getTrackParam(state, state.selectedTrack, 'len') * rate) / dur;
-    const p3 = p2 + (getTrackParam(state, state.selectedTrack, 'rel') * rate) / dur;
+    const isRev = (trk.sampleEngine || 'main') === 'reverse';
+    const rawStart = getTrackParam(state, state.selectedTrack, 'startPos') || 0;
+    const p0 = isRev ? 1 - rawStart : rawStart;
+    const dAtk = (getTrackParam(state, state.selectedTrack, 'atk') * rate) / dur;
+    const dLen = (getTrackParam(state, state.selectedTrack, 'len') * rate) / dur;
+    const dRel = (getTrackParam(state, state.selectedTrack, 'rel') * rate) / dur;
+    const p1 = isRev ? p0 - dAtk : p0 + dAtk;
+    const p2 = isRev ? p1 - dLen : p1 + dLen;
+    const p3 = isRev ? p2 - dRel : p2 + dRel;
     const lvls = trk.envLvls;
 
     for (let b = 0; b < bins.length; b++) {
       const pos = b / bins.length;
       let gain = 0;
-      if (pos >= p0 && pos <= p3) {
+      if (isRev) {
+        if (pos <= p0 && pos >= p3) {
+          if (pos >= p1) gain = p0 > p1 ? lvls[0] + (lvls[1] - lvls[0]) * ((p0 - pos) / (p0 - p1)) : lvls[1];
+          else if (pos >= p2) gain = p1 > p2 ? lvls[1] + (lvls[2] - lvls[1]) * ((p1 - pos) / (p1 - p2)) : lvls[2];
+          else gain = p2 > p3 ? lvls[2] + (lvls[3] - lvls[2]) * ((p2 - pos) / (p2 - p3)) : lvls[3];
+        }
+      } else if (pos >= p0 && pos <= p3) {
         if (pos <= p1) gain = p1 > p0 ? lvls[0] + (lvls[1] - lvls[0]) * ((pos - p0) / (p1 - p0)) : lvls[1];
         else if (pos <= p2) gain = p2 > p1 ? lvls[1] + (lvls[2] - lvls[1]) * ((pos - p1) / (p2 - p1)) : lvls[2];
         else gain = p3 > p2 ? lvls[2] + (lvls[3] - lvls[2]) * ((pos - p2) / (p3 - p2)) : lvls[3];
