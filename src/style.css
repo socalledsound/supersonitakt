@@ -259,13 +259,33 @@ body {
   cursor: crosshair;
 }
 
+.knobs-with-func {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 44px;
+  margin-left: -12px;
+}
+
+.mid-func-mute {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mid-func-mute .btn {
+  width: 36px;
+  height: 32px;
+  padding: 4px 2px;
+  font-size: 9px;
+}
+
 .knob-grid {
   display: grid;
   grid-template-columns: repeat(4, 85px);
   row-gap: 10px;
   column-gap: 2px;
   width: 346px;
-  margin-top: 44px;
 }
 
 .knob-slot {
@@ -493,9 +513,16 @@ body {
 
 .genre-presets {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 10px 20px;
+}
+
+.genre-preset-btns {
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 0 10px 20px;
 }
 
 .sample-engine-btns {
