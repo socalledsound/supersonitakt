@@ -610,28 +610,39 @@ function cancelExport() {
 }
 
 document.getElementById('stop-btn').onclick = () => { cancelExport(); stopSeq(); renderUI(); };
-document.getElementById('export-bars').onchange = (e) => {
-  state.exportBars = Math.max(1, Math.min(64, parseInt(e.target.value, 10) || 4));
-  e.target.value = state.exportBars;
+
+const exportModal = document.getElementById('export-modal');
+const exportSeqsSlider = document.getElementById('export-seqs-slider');
+const exportSeqsVal = document.getElementById('export-seqs-val');
+const exportTailSlider = document.getElementById('export-tail-slider');
+const exportTailVal = document.getElementById('export-tail-val');
+
+exportSeqsSlider.oninput = () => {
+  state.exportSeqs = Math.max(1, Math.min(8, parseInt(exportSeqsSlider.value, 10) || 2));
+  exportSeqsVal.textContent = String(state.exportSeqs);
 };
-document.getElementById('export-btn').onclick = () => {
-  if (!engine.ready) return;
-  if (state.isExporting) {
-    cancelExport();
-    stopSeq();
-    renderUI();
-    return;
-  }
-  const bars = Math.max(1, Math.min(64, parseInt(document.getElementById('export-bars').value, 10) || 4));
-  state.exportBars = bars;
+exportTailSlider.oninput = () => {
+  state.exportTail = Math.max(0, Math.min(10, parseFloat(exportTailSlider.value) || 0));
+  exportTailVal.textContent = `${state.exportTail.toFixed(1)}s`;
+};
+document.getElementById('export-cancel-btn').onclick = () => {
+  exportModal.classList.add('hidden');
+};
+document.getElementById('export-confirm-btn').onclick = () => {
+  exportModal.classList.add('hidden');
+  if (!engine.ready || state.isExporting) return;
+  const seqCount = Math.max(1, Math.min(8, state.exportSeqs || 2));
+  const tailSec = Math.max(0, Math.min(10, state.exportTail ?? 3.0));
   stopSeq();
   if (!engine.startWavCapture()) return;
   state.isExporting = true;
   startSeq();
   renderUI();
 
-  const beatsPerBar = (state.tsNum || 4) * (4 / (state.tsDen || 4));
-  const patternMs = bars * beatsPerBar * (60 / state.bpm) * 1000;
+  const total = state.numPages * STEPS_PER_PAGE;
+  const seqSteps = Math.max(1, (state.globalTrackLen ?? total) - (state.globalStartStep || 0));
+  const playBeats = seqCount * seqSteps * 0.25;
+  const patternMs = playBeats * (60 / state.bpm) * 1000;
   exportSeqTimer = setTimeout(() => {
     if (!state.isExporting) return;
     stopSeq();
@@ -643,12 +654,27 @@ document.getElementById('export-btn').onclick = () => {
       if (blob) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `supersonitakt-${bars}bars.wav`;
+        a.download = `supersonitakt-${seqCount}x.wav`;
         a.click();
       }
       renderUI();
-    }, 10000);
+    }, tailSec * 1000);
   }, patternMs);
+};
+
+document.getElementById('export-btn').onclick = () => {
+  if (!engine.ready) return;
+  if (state.isExporting) {
+    cancelExport();
+    stopSeq();
+    renderUI();
+    return;
+  }
+  exportSeqsSlider.value = String(state.exportSeqs || 2);
+  exportSeqsVal.textContent = String(state.exportSeqs || 2);
+  exportTailSlider.value = String(state.exportTail ?? 3.0);
+  exportTailVal.textContent = `${(state.exportTail ?? 3.0).toFixed(1)}s`;
+  exportModal.classList.remove('hidden');
 };
 document.getElementById('mute-btn').onclick = () => {
   state.isMuteMode = !state.isMuteMode;

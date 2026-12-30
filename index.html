@@ -40,8 +40,6 @@
       <header class="top-bar">
         <button id="boot-btn" class="btn boot">BOOT AUDIO</button>
         <span id="status-text" class="status-text">AUDIO: IDLE (CLICK BOOT)</span>
-        <div id="stem-drop" class="stem-drop" title="Drop a drum/rhythm stem to map transients + microtiming + amp p-locks onto the selected track">STEM → STEPS</div>
-        <div id="melody-drop" class="stem-drop melody" title="Drop a melodic stem (piano/bass/lead) to extract pitch + rhythm + microtiming + amp p-locks">MELODY → STEPS</div>
       </header>
 
       <section class="upper-area">
@@ -58,6 +56,11 @@
                 <button id="save-btn" class="btn amber-text">SAVE</button>
                 <button id="load-btn" class="btn cyan-text">LOAD</button>
                 <button id="clear-btn" class="btn red-text">CLEAR</button>
+                <button id="export-btn" class="btn amber-text export-top-btn">EXPORT</button>
+              </div>
+              <div class="stem-drop-row">
+                <div id="stem-drop" class="stem-drop" title="Drop a drum/rhythm stem to map transients + microtiming + amp p-locks onto the selected track">STEM → STEPS</div>
+                <div id="melody-drop" class="stem-drop melody" title="Drop a melodic stem (piano/bass/lead) to extract pitch + rhythm + microtiming + amp p-locks">MELODY → STEPS</div>
               </div>
               <div id="page-leds" class="page-leds"></div>
               <div class="page-preset-grid">
@@ -97,11 +100,6 @@
                     <button id="nudge-right" class="btn nudge-btn">1/32 ▶</button>
                   </div>
                   <button id="nudge-down" class="btn nudge-vert">∨</button>
-                </div>
-                <div class="export-col">
-                  <div class="col-title amber">BARS</div>
-                  <input id="export-bars" class="bars-input" type="number" min="1" max="64" value="4" />
-                  <button id="export-btn" class="btn amber-text export-btn">EXPORT</button>
                 </div>
               </div>
               <div class="transport-btns">
@@ -158,6 +156,23 @@
     </aside>
   </div>
   <input id="file-loader" type="file" accept=".json" hidden />
+  <div id="export-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="col-title amber">EXPORT AUDIO</div>
+      <div class="modal-row">
+        <label for="export-seqs-slider">Sequences (1–8): <span id="export-seqs-val">2</span></label>
+        <input id="export-seqs-slider" type="range" min="1" max="8" step="1" value="2" />
+      </div>
+      <div class="modal-row">
+        <label for="export-tail-slider">Fade Tail (0–10s): <span id="export-tail-val">3.0s</span></label>
+        <input id="export-tail-slider" type="range" min="0" max="10" step="0.1" value="3.0" />
+      </div>
+      <div class="modal-actions">
+        <button id="export-cancel-btn" class="btn">CANCEL</button>
+        <button id="export-confirm-btn" class="btn amber-text">EXPORT WAV</button>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

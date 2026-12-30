@@ -99,9 +99,22 @@ body {
   color: #8e9aa0;
 }
 
+.export-top-btn {
+  margin-left: 10px;
+}
+
+.stem-drop-row {
+  display: flex;
+  gap: 8px;
+}
+
 .stem-drop {
-  margin-left: auto;
-  padding: 6px 14px;
+  flex: 1;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
   background: #141c22;
   color: var(--cyan);
   border: 1.5px dashed #3c5866;
@@ -110,6 +123,51 @@ body {
   font-weight: bold;
   letter-spacing: 0.5px;
   cursor: copy;
+  text-align: center;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 320px;
+  background: #181a20;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.modal-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--amber);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .stem-drop.drag-over {
