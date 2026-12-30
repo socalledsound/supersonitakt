@@ -124,7 +124,7 @@ body {
   color: var(--text);
   border: 2px dotted #ffb6c1;
   border-radius: 12px;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: bold;
   letter-spacing: 0.5px;
   cursor: copy;
