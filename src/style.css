@@ -528,8 +528,10 @@ body {
   align-items: center;
 }
 
-.pad.loaded { color: var(--text); background: #2c2e35; }
-.pad.synth { color: var(--text); background: #232b36; }
+.pad:nth-child(-n+8) { color: var(--amber); }
+.pad:nth-child(n+9) { color: var(--cyan); }
+.pad.loaded { background: #2c2e35; }
+.pad.synth { background: #232b36; }
 .pad.selected { background: #203038; border-color: var(--cyan); }
 .pad.step-on { background: #3b1c1a; color: var(--red); }
 .pad.plock { border-color: var(--amber); }
