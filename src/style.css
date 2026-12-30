@@ -109,12 +109,13 @@ body {
   gap: 8px;
   align-self: stretch;
   justify-content: center;
+  margin-left: 10px;
 }
 
 .stem-drop {
   flex: 1;
   min-width: 140px;
-  min-height: 81px;
+  min-height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
