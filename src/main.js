@@ -1,6 +1,6 @@
 import {
   NUM_TRACKS, STEPS_PER_PAGE, NUDGE_STEPS, NUDGE_LABELS,
-  FX_SEND_SPECS, FX_DEFS, SYNTH_DEFS,
+  FX_SEND_SPECS, PROB_SPEC, FX_DEFS, SYNTH_DEFS,
   createInitialState, mapSpec, unmapSpec, getTrackParam,
 } from './state.js';
 import { AudioEngine } from './engine.js';
@@ -366,7 +366,9 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     const info = getSpecAndVal();
     if (!info) return;
     const norm = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / 120));
-    onChange(mapSpec(info.spec, norm), info.spec);
+    let val = mapSpec(info.spec, norm);
+    if (info.spec.step) val = Math.round(val / info.spec.step) * info.spec.step;
+    onChange(val, info.spec);
     renderUI();
   };
   const onUp = () => {
@@ -463,6 +465,20 @@ for (let k = 0; k < 16; k++) {
         }
       },
       k
+    ));
+  } else if (k === 8) {
+    knobDrawers.push(attachKnob(
+      slot,
+      () => ({ spec: PROB_SPEC, val: getTrackParam(state, state.selectedTrack, 'prob') ?? 100 }),
+      (v) => {
+        if (state.pLockStep !== null) {
+          state.pLocks[state.selectedTrack][state.pLockStep] ||= {};
+          state.pLocks[state.selectedTrack][state.pLockStep].prob = Math.round(v);
+        } else {
+          state.tracks[state.selectedTrack].prob = Math.round(v);
+        }
+      },
+      'prob'
     ));
   } else if (k < 12) {
     const auxIdx = k - 8;

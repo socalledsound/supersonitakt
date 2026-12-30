@@ -7,12 +7,14 @@ export const SAMPLE_KNOB_SPECS = [
   { key: 'amp',      label: 'AMP',   min: 0.0,   max: 1.5,  warp: 'lin', color: '#FF4D3D' },
   { key: 'rate',     label: 'RATE',  min: 0.25,  max: 2.0,  warp: 'lin', color: '#FF8C24' },
   { key: 'stretch',  label: 'STRCH', min: 0.25,  max: 4.0,  warp: 'exp', color: '#6EEB83' },
-  { key: 'prob',     label: 'PROB',  min: 0,     max: 100,  warp: 'lin', color: '#F5B82E' },
+  { key: 'rateRand', label: 'R.RND', min: 0.0,   max: 0.5,  step: 0.01, warp: 'lin', color: '#F5B82E' },
   { key: 'startPos', label: 'START', min: 0.0,   max: 0.99, warp: 'lin', color: '#4DE1FF' },
   { key: 'atk',      label: 'ATK',   min: 0.001, max: 1.0,  warp: 'exp', color: '#5C8AFF' },
   { key: 'len',      label: 'LEN',   min: 0.02,  max: 4.0,  warp: 'exp', color: '#B36BFF' },
   { key: 'rel',      label: 'REL',   min: 0.005, max: 2.0,  warp: 'exp', color: '#FF5CA8' },
 ];
+
+export const PROB_SPEC = { key: 'prob', label: 'PROB', min: 0, max: 100, step: 1, warp: 'lin', color: '#F5B82E' };
 
 export const FX_SEND_SPECS = [
   { key: 'revAmt', label: 'FX1', min: 0, max: 1, warp: 'lin', color: '#6BE5C8' },
@@ -323,6 +325,7 @@ export function createTrack(idx) {
     synthArgs: {},
     amp: 0.8,
     rate: 1.0,
+    rateRand: 0.0,
     stretch: 1.0,
     prob: 100,
     revAmt: 0.0,

@@ -160,7 +160,9 @@ export class AudioEngine {
     } else if (trk.mode === 'sample' && trk.duration > 0) {
       const defName = trk.numChannels === 1 ? 'dtSampleMono' : 'dtSampleStereo';
       const pStart = getTrackParam(state, idx, 'startPos', step);
-      const pRate = getTrackParam(state, idx, 'rate', step);
+      const pRateRand = getTrackParam(state, idx, 'rateRand', step) ?? 0;
+      const baseRate = getTrackParam(state, idx, 'rate', step);
+      const pRate = baseRate * (1 + (Math.random() * 2 - 1) * pRateRand);
       const pStretch = getTrackParam(state, idx, 'stretch', step) ?? 1.0;
       this.sonic.send(
         '/s_new', defName, -1, 0, GROUP_SRC,
