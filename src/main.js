@@ -200,13 +200,16 @@ document.getElementById('boot-btn').onclick = async () => {
       console.warn('Could not load base_temp:', e);
     }
     const first8Synths = Object.keys(SYNTH_DEFS).slice(0, 8);
+    if (SYNTH_DEFS.hiphopKick) first8Synths[0] = 'hiphopKick';
+    if (SYNTH_DEFS.snareCrisp) first8Synths[1] = 'snareCrisp';
+    if (SYNTH_DEFS.dubHat) first8Synths[2] = 'dubHat';
     first8Synths.forEach((sym, i) => engine.loadSynthDef(state.tracks[8 + i], sym));
 
     const lpStatus = await launchpad.init({
       onTrackPad: (i) => {
         if (state.isSoloMode) {
-        state.soloedTracks[idx] = !state.soloedTracks[idx];
-        state.selectedTrack = idx;
+          state.soloedTracks[i] = !state.soloedTracks[i];
+          state.selectedTrack = i;
       } else if (state.isMuteMode) {
           state.mutedTracks[i] = !state.mutedTracks[i];
           state.selectedTrack = i;
