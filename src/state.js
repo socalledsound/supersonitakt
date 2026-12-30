@@ -1,5 +1,5 @@
-export const NUM_TRACKS = 32;
-export const STEPS_PER_PAGE = 32;
+export const NUM_TRACKS = 16;
+export const STEPS_PER_PAGE = 16;
 export const NUDGE_STEPS = [1 / 128, 1 / 64, 1 / 32, 1 / 16, 1 / 8, 1 / 4];
 export const NUDGE_LABELS = ['1/128', '1/64', '1/32', '1/16', '1/8', '1/4'];
 

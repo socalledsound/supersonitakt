@@ -200,7 +200,7 @@ document.getElementById('boot-btn').onclick = async () => {
       console.warn('Could not load base_temp:', e);
     }
     const first8Synths = Object.keys(SYNTH_DEFS).slice(0, 8);
-    first8Synths.forEach((sym, i) => engine.loadSynthDef(state.tracks[16 + i], sym));
+    first8Synths.forEach((sym, i) => engine.loadSynthDef(state.tracks[8 + i], sym));
 
     const lpStatus = await launchpad.init({
       onTrackPad: (i) => {
@@ -446,7 +446,7 @@ for (let k = 0; k < 16; k++) {
             state.globalStartStep = Math.min(state.globalStartStep || 0, Math.max(0, state.globalTrackLen - 2));
             const totalBefore = state.numPages * STEPS_PER_PAGE;
             if (state.globalTrackLen > totalBefore) {
-              state.numPages = Math.min(4, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
+              state.numPages = Math.min(8, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
             }
             const totalAfter = state.numPages * STEPS_PER_PAGE;
             state.tracks.forEach((t) => {
@@ -848,17 +848,17 @@ function loadGenrePreset(presetKey) {
     ]);
   } else if (presetKey === 'house') {
     state.bpm = 124;
-    applyTrackSteps(16, 'kick', [[0, 0.90, 0], [4, 0.90, 0], [8, 0.90, 0], [12, 0.90, 0]]);
-    applyTrackSteps(17, 'snare', [[4, 0.72, 0], [12, 0.72, 0]]);
-    applyTrackSteps(18, 'hat', [
+    applyTrackSteps(8, 'kick', [[0, 0.90, 0], [4, 0.90, 0], [8, 0.90, 0], [12, 0.90, 0]]);
+    applyTrackSteps(9, 'snare', [[4, 0.72, 0], [12, 0.72, 0]]);
+    applyTrackSteps(10, 'hat', [
       [2, 0.45, 0], [3, 0.16, 0.02], [6, 0.45, 0], [7, 0.16, 0.02],
       [10, 0.45, 0], [11, 0.16, 0.02], [14, 0.45, 0], [15, 0.16, 0.02],
     ]);
-    applyTrackSteps(19, 'rim', [[3, 0.42, 0], [6, 0.35, 0], [14, 0.42, 0]]);
-    applyTrackSteps(20, 'pad', [[0, 0.45, 0, 220]]);
+    applyTrackSteps(11, 'rim', [[3, 0.42, 0], [6, 0.35, 0], [14, 0.42, 0]]);
+    applyTrackSteps(12, 'pad', [[0, 0.45, 0, 220]]);
   }
 
-  state.selectedTrack = 16;
+  state.selectedTrack = 8;
   state.editPage = 0;
   renderUI();
 }
@@ -870,22 +870,43 @@ async function loadSessionPreset(filename) {
   state.bpm = data.bpm ?? state.bpm;
   state.masterVol = data.masterVol ?? state.masterVol;
   engine.setMasterVol(state.masterVol);
-  state.numPages = data.numPages ?? state.numPages;
+  const rawStepCount = data.pattern?.[0]?.length || STEPS_PER_PAGE;
+  const srcMap = Array.from({ length: NUM_TRACKS }, (_, i) => {
+    if (i >= 8 && Array.isArray(data.tracks) && data.tracks.length > i + 8) {
+      const emptyHere = data.tracks[i]?.mode === 'empty' && !(data.pattern?.[i] || []).some(Boolean);
+      const hasSynth = data.tracks[i + 8]?.mode === 'synth' || (data.pattern?.[i + 8] || []).some(Boolean);
+      if (emptyHere && hasSynth) return i + 8;
+    }
+    return i;
+  });
+
+  state.numPages = Math.max(data.numPages ?? 1, Math.ceil(rawStepCount / STEPS_PER_PAGE));
   const total = state.numPages * STEPS_PER_PAGE;
-  state.pattern = (data.pattern || []).map((row) => row.slice(0, total));
-  state.pLocks = (data.pLocks || Array.from({ length: NUM_TRACKS }, () => Array(total).fill(null)))
-    .map((row) => row.map((pl) => (pl ? { ...pl } : null)));
-  state.microTiming = (data.microTiming || Array.from({ length: NUM_TRACKS }, () => Array(total).fill(0)))
-    .map((row) => [...row]);
-  state.mutedTracks = [...(data.mutedTracks || Array(NUM_TRACKS).fill(false))];
+  state.pattern = srcMap.map((srcIdx) => {
+    const row = (data.pattern?.[srcIdx] || []).slice(0, total);
+    while (row.length < total) row.push(false);
+    return row;
+  });
+  state.pLocks = srcMap.map((srcIdx) => {
+    const row = (data.pLocks?.[srcIdx] || []).slice(0, total).map((pl) => (pl ? { ...pl } : null));
+    while (row.length < total) row.push(null);
+    return row;
+  });
+  state.microTiming = srcMap.map((srcIdx) => {
+    const row = (data.microTiming?.[srcIdx] || []).slice(0, total);
+    while (row.length < total) row.push(0);
+    return row;
+  });
+  state.mutedTracks = srcMap.map((srcIdx) => Boolean(data.mutedTracks?.[srcIdx]));
   state.pLockStep = null;
   state.globalStartStep = 0;
-  state.globalTrackLen = total;
-  state.selectedTrack = data.selectedTrack ?? 0;
+  state.globalTrackLen = Math.min(rawStepCount, total);
+  state.selectedTrack = Math.min(NUM_TRACKS - 1, data.selectedTrack ?? 0);
   state.editPage = 0;
 
   if (Array.isArray(data.tracks)) {
-    await Promise.all(data.tracks.map(async (saved, idx) => {
+    await Promise.all(srcMap.map(async (srcIdx, idx) => {
+      const saved = data.tracks[srcIdx];
       const trk = state.tracks[idx];
       if (!trk || !saved) return;
       if (saved.mode === 'synth' && saved.synthDef) {

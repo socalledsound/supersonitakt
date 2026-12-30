@@ -89,7 +89,7 @@ export class LaunchpadPro {
     const lastPlayed = (state.currentStep - 1 + total) % total;
     const showSeq = state.isRecording || state.isLiveRecording;
 
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 16; i++) {
       const note = lpTrackToNote(i);
       const trk = state.tracks[i];
       let col = 0;
@@ -103,7 +103,7 @@ export class LaunchpadPro {
       }
     }
 
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 16; i++) {
       const note = lpStepToNote(i);
       const g = pageOffset + i;
       let col = 0;

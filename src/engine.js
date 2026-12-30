@@ -305,18 +305,18 @@ export class AudioEngine {
     }
 
     const stepDur = 60 / state.bpm / 4;
-    const neededPages = Math.max(1, Math.min(16, Math.ceil(audioBuf.duration / (32 * stepDur))));
+    const neededPages = Math.max(1, Math.min(16, Math.ceil(audioBuf.duration / (16 * stepDur))));
     if (neededPages > state.numPages) {
-      const addSteps = (neededPages - state.numPages) * 32;
+      const addSteps = (neededPages - state.numPages) * 16;
       state.numPages = neededPages;
-      for (let t = 0; t < 32; t++) {
+      for (let t = 0; t < 16; t++) {
         state.pattern[t].push(...Array(addSteps).fill(false));
         state.pLocks[t].push(...Array(addSteps).fill(null));
         state.microTiming[t].push(...Array(addSteps).fill(0));
       }
     }
 
-    const totalSteps = state.numPages * 32;
+    const totalSteps = state.numPages * 16;
     state.pattern[trkIdx] = Array(totalSteps).fill(false);
     state.pLocks[trkIdx] = Array(totalSteps).fill(null);
     state.microTiming[trkIdx] = Array(totalSteps).fill(0);
