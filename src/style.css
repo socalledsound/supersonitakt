@@ -227,6 +227,7 @@ body {
   display: flex;
   gap: 14px;
   align-items: flex-start;
+  margin-left: 20px;
 }
 
 .save-col {
@@ -282,7 +283,7 @@ body {
 }
 
 .mid-controls .transport-col {
-  width: 424px;
+  width: 470px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -412,6 +413,7 @@ body {
 .fx-btns {
   display: flex;
   gap: 6px;
+  margin-left: 20px;
 }
 
 .fx-btns .btn {
@@ -493,13 +495,14 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 0;
+  margin: 10px 0 10px 20px;
 }
 
 .sample-engine-btns {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-left: 20px;
 }
 
 .sample-engine-btns .btn {

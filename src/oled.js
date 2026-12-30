@@ -1,6 +1,6 @@
 import { STEPS_PER_PAGE, FX_DEFS, SAMPLE_KNOB_SPECS, MASTER_SPECS, SYNTH_DEFS, getTrackParam } from './state.js';
 
-const WAVE_RECT = { x: 12, y: 78, w: 396, h: 58 };
+const WAVE_RECT = { x: 12, y: 78, w: 446, h: 58 };
 
 export function getActiveKnobSpecs(state) {
   if (state.isMasterEdit) return MASTER_SPECS;
