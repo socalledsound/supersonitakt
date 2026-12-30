@@ -1,6 +1,6 @@
 import {
   NUM_TRACKS, STEPS_PER_PAGE, NUDGE_STEPS, NUDGE_LABELS,
-  FX_SEND_SPECS, PROB_SPEC, FX_DEFS, SYNTH_DEFS,
+  FX_SEND_SPECS, PROB_SPEC, GRAIN_FREQ_SPEC, FX_DEFS, SYNTH_DEFS,
   createInitialState, mapSpec, unmapSpec, getTrackParam,
 } from './state.js';
 import { AudioEngine } from './engine.js';
@@ -480,6 +480,31 @@ for (let k = 0; k < 16; k++) {
       },
       'prob'
     ));
+  } else if (k === 9) {
+    knobDrawers.push(attachKnob(
+      slot,
+      () => {
+        const trk = state.tracks[state.selectedTrack];
+        if (trk.mode === 'sample' && (trk.sampleEngine || 'main') === 'granular') {
+          return { spec: GRAIN_FREQ_SPEC, val: getTrackParam(state, state.selectedTrack, 'grainFreq') ?? 14.0 };
+        }
+        return { spec: { label: 'AUX 2', min: 0, max: 1, warp: 'lin', color: '#6BA8FF' }, val: state.auxVals[1] };
+      },
+      (v) => {
+        const trk = state.tracks[state.selectedTrack];
+        if (trk.mode === 'sample' && (trk.sampleEngine || 'main') === 'granular') {
+          if (state.pLockStep !== null) {
+            state.pLocks[state.selectedTrack][state.pLockStep] ||= {};
+            state.pLocks[state.selectedTrack][state.pLockStep].grainFreq = v;
+          } else {
+            trk.grainFreq = v;
+          }
+        } else {
+          state.auxVals[1] = v;
+        }
+      },
+      'aux1'
+    ));
   } else if (k < 12) {
     const auxIdx = k - 8;
     knobDrawers.push(attachKnob(
@@ -900,6 +925,19 @@ document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('hou
 document.getElementById('preset-thing1-btn').onclick = () => loadSessionPreset('thing1.json');
 document.getElementById('preset-thing2-btn').onclick = () => loadSessionPreset('thing2.json');
 
+document.getElementById('engine-main-btn').onclick = () => {
+  const trk = state.tracks[state.selectedTrack];
+  if (trk.mode === 'sample') { trk.sampleEngine = 'main'; renderUI(); }
+};
+document.getElementById('engine-rev-btn').onclick = () => {
+  const trk = state.tracks[state.selectedTrack];
+  if (trk.mode === 'sample') { trk.sampleEngine = 'reverse'; renderUI(); }
+};
+document.getElementById('engine-gran-btn').onclick = () => {
+  const trk = state.tracks[state.selectedTrack];
+  if (trk.mode === 'sample') { trk.sampleEngine = 'granular'; renderUI(); }
+};
+
 document.getElementById('clear-btn').onclick = () => {
   const total = state.numPages * STEPS_PER_PAGE;
   state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));
@@ -998,6 +1036,15 @@ function renderUI() {
   document.getElementById('kb-mode-trig').classList.toggle('active-fx', state.kbMode === 'trig');
   document.getElementById('kb-mode-steps').classList.toggle('active-rec', state.kbMode === 'steps');
   document.getElementById('kb-mode-pitch').classList.toggle('active-trk', state.kbMode === 'pitch');
+
+  const selTrk = state.tracks[state.selectedTrack];
+  const isSample = selTrk?.mode === 'sample';
+  const eng = selTrk?.sampleEngine || 'main';
+  const engGroup = document.getElementById('sample-engine-btns');
+  if (engGroup) engGroup.style.display = isSample ? 'flex' : 'none';
+  document.getElementById('engine-main-btn').classList.toggle('active-trk', isSample && eng === 'main');
+  document.getElementById('engine-rev-btn').classList.toggle('active-trk', isSample && eng === 'reverse');
+  document.getElementById('engine-gran-btn').classList.toggle('active-fx', isSample && eng === 'granular');
 
   fxEls.forEach((el, idx) => {
     const k = fxKeys[idx];

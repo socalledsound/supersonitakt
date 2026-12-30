@@ -2,7 +2,10 @@ import { SuperSonic } from 'supersonic-scsynth';
 import { FX_DEFS, SYNTH_DEFS, defaultsForFx, getTrackParam } from './state.js';
 
 const ALL_SYNTHDEFS = [
-  'dtSampleMono', 'dtSampleStereo', 'dtMaster',
+  'dtSampleMono', 'dtSampleStereo',
+  'dtSampleRevMono', 'dtSampleRevStereo',
+  'dtSampleGranMono', 'dtSampleGranStereo',
+  'dtMaster',
   ...Object.keys(FX_DEFS),
   ...Object.keys(SYNTH_DEFS),
 ];
@@ -158,17 +161,23 @@ export class AudioEngine {
       const synthArgs = specs.flatMap((s) => [s.key, getTrackParam(state, idx, s.key, step)]);
       this.sonic.send('/s_new', trk.synthDef, -1, 0, GROUP_SRC, ...fxArgs, ...synthArgs);
     } else if (trk.mode === 'sample' && trk.duration > 0) {
-      const defName = trk.numChannels === 1 ? 'dtSampleMono' : 'dtSampleStereo';
+      const eng = trk.sampleEngine || 'main';
+      const isMono = trk.numChannels === 1;
+      let defName = isMono ? 'dtSampleMono' : 'dtSampleStereo';
+      if (eng === 'reverse') defName = isMono ? 'dtSampleRevMono' : 'dtSampleRevStereo';
+      else if (eng === 'granular') defName = isMono ? 'dtSampleGranMono' : 'dtSampleGranStereo';
       const pStart = getTrackParam(state, idx, 'startPos', step);
       const pRateRand = getTrackParam(state, idx, 'rateRand', step) ?? 0;
-      const baseRate = getTrackParam(state, idx, 'rate', step);
-      const pRate = baseRate * (1 + (Math.random() * 2 - 1) * pRateRand);
+      const pRate = getTrackParam(state, idx, 'rate', step);
+      const pGrainFreq = getTrackParam(state, idx, 'grainFreq', step) ?? 14.0;
       const pStretch = getTrackParam(state, idx, 'stretch', step) ?? 1.0;
       this.sonic.send(
         '/s_new', defName, -1, 0, GROUP_SRC,
         'bufnum', trk.bufnum,
         'amp', getTrackParam(state, idx, 'amp', step),
         'rate', pRate,
+        'rateRand', pRateRand,
+        'grainFreq', pGrainFreq,
         'stretch', pStretch,
         'startPos', pStart,
         'atk', getTrackParam(state, idx, 'atk', step),

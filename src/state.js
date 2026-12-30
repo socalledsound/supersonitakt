@@ -15,6 +15,7 @@ export const SAMPLE_KNOB_SPECS = [
 ];
 
 export const PROB_SPEC = { key: 'prob', label: 'PROB', min: 0, max: 100, step: 1, warp: 'lin', color: '#F5B82E' };
+export const GRAIN_FREQ_SPEC = { key: 'grainFreq', label: 'G.FRQ', min: 1.0, max: 60.0, step: 0.1, warp: 'exp', color: '#4DE1FF' };
 
 export const FX_SEND_SPECS = [
   { key: 'revAmt', label: 'FX1', min: 0, max: 1, warp: 'lin', color: '#6BE5C8' },
@@ -326,6 +327,8 @@ export function createTrack(idx) {
     amp: 0.8,
     rate: 1.0,
     rateRand: 0.0,
+    sampleEngine: 'main',
+    grainFreq: 14.0,
     stretch: 1.0,
     prob: 100,
     revAmt: 0.0,

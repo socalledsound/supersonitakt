@@ -356,6 +356,13 @@ body {
   gap: 8px;
 }
 
+.sample-engine-btns {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .pad {
   height: 74px;
   background: var(--cap);
