@@ -269,7 +269,7 @@ body {
 .pads-with-solo-mute {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 30px;
   margin-top: 10px;
 }
 
@@ -282,6 +282,7 @@ body {
   flex-direction: column;
   gap: 6px;
   margin-top: 20px;
+  margin-right: 10px;
 }
 
 .pad-side-btns .btn {
