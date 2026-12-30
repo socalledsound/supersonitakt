@@ -285,7 +285,7 @@ body {
 
 .pad-side-btns .btn {
   width: 76px;
-  height: 28px;
+  height: 33px;
   padding: 6px 10px;
   font-size: 11px;
 }
@@ -294,7 +294,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 24px;
+  margin-top: 44px;
 }
 
 .pad-side-btns .btn.fx-slot-btn {
