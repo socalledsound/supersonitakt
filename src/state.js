@@ -30,7 +30,9 @@ export const MASTER_SPECS = [
   { key: 'gstr',  label: 'G.STR', min: 0,   max: 126, warp: 'lin', color: '#6EEB83' },
   { key: 'glen',  label: 'G.LEN', min: 4,   max: 128, warp: 'lin', color: '#00D4FF' },
   { key: 'swing', label: 'SWING', min: 50,  max: 75,  warp: 'lin', color: '#FF8C24' },
-  null, null, null,
+  { key: 'tlen',  label: 'T.LEN', min: 1,   max: 128, warp: 'lin', color: '#4DE1FF' },
+  { key: 'tsNum', label: 'TS.N',  min: 1,   max: 16,  warp: 'lin', color: '#B36BFF' },
+  { key: 'tsDen', label: 'TS.D',  min: 4,   max: 8,   step: 4, warp: 'lin', color: '#FF5CA8' },
 ];
 
 export const FX_DEFS = {

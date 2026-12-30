@@ -92,17 +92,22 @@ export function drawOled(canvas, state, dragNode = null) {
     const row = Math.floor(k / 4);
     let val = 0;
     if (state.isMasterEdit) {
+      const total = state.numPages * STEPS_PER_PAGE;
       if (info.key === 'mvol') val = state.masterVol;
       else if (info.key === 'bpm') val = state.bpm;
       else if (info.key === 'gstr') val = state.globalStartStep;
       else if (info.key === 'glen') val = state.globalTrackLen;
       else if (info.key === 'swing') val = state.swing;
+      else if (info.key === 'tlen') val = trk.stepLen ?? total;
+      else if (info.key === 'tsNum') val = state.tsNum || 4;
+      else if (info.key === 'tsDen') val = state.tsDen || 4;
     } else if (state.activeFxEdit) {
       val = state.fxParams[state.activeFxEdit][info.key];
     } else {
       val = getTrackParam(state, state.selectedTrack, info.key);
     }
-    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'gstr' || info.key === 'glen' || info.key === 'swing')
+    const isMasterInt = state.isMasterEdit && ['bpm', 'gstr', 'glen', 'swing', 'tlen', 'tsNum', 'tsDen'].includes(info.key);
+    const valStr = isMasterInt
       ? String(Math.round(val ?? 0))
       : (val ?? 0).toFixed(info.key === 'rateRand' ? 3 : 2);
     ctx.fillStyle = state.activeKnob === k ? info.color : '#B8C8D0';

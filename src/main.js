@@ -393,7 +393,7 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     const info = getSpecAndVal();
     if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
     else {
-      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'gstr' || info.spec.key === 'glen' || info.spec.key === 'swing');
+      const isInt = state.isMasterEdit && ['bpm', 'gstr', 'glen', 'swing', 'tlen', 'tsNum', 'tsDen'].includes(info.spec.key);
       const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(info.spec.key === 'rateRand' ? 3 : 2);
       drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
     }
@@ -414,9 +414,13 @@ for (let k = 0; k < 16; k++) {
       () => {
         const baseSpec = getActiveKnobSpecs(state)[k];
         if (!baseSpec) return null;
-        const spec = (state.isMasterEdit && baseSpec.key === 'gstr')
-          ? { ...baseSpec, max: Math.max(1, (state.globalTrackLen || 16) - 2) }
-          : baseSpec;
+        const total = state.numPages * STEPS_PER_PAGE;
+        let spec = baseSpec;
+        if (state.isMasterEdit && baseSpec.key === 'gstr') {
+          spec = { ...baseSpec, max: Math.max(1, (state.globalTrackLen || 16) - 2) };
+        } else if (state.isMasterEdit && baseSpec.key === 'tlen') {
+          spec = { ...baseSpec, max: Math.max(1, total) };
+        }
         let val = 0;
         if (state.isMasterEdit) {
           if (spec.key === 'mvol') val = state.masterVol;
@@ -424,6 +428,9 @@ for (let k = 0; k < 16; k++) {
           else if (spec.key === 'gstr') val = state.globalStartStep;
           else if (spec.key === 'glen') val = state.globalTrackLen;
           else if (spec.key === 'swing') val = state.swing;
+          else if (spec.key === 'tlen') val = state.tracks[state.selectedTrack].stepLen ?? total;
+          else if (spec.key === 'tsNum') val = state.tsNum || 4;
+          else if (spec.key === 'tsDen') val = state.tsDen || 4;
         } else if (state.activeFxEdit) {
           val = state.fxParams[state.activeFxEdit][spec.key];
         } else {
@@ -434,6 +441,7 @@ for (let k = 0; k < 16; k++) {
       (v, spec) => {
         const trk = state.tracks[state.selectedTrack];
         if (state.isMasterEdit) {
+          const total = state.numPages * STEPS_PER_PAGE;
           if (spec.key === 'mvol') {
             state.masterVol = v;
             engine.setMasterVol(v);
@@ -454,6 +462,13 @@ for (let k = 0; k < 16; k++) {
             });
           } else if (spec.key === 'swing') {
             state.swing = Math.max(50, Math.min(75, Math.round(v)));
+          } else if (spec.key === 'tlen') {
+            const tv = Math.max(1, Math.min(total, Math.round(v)));
+            trk.stepLen = tv === total ? null : tv;
+          } else if (spec.key === 'tsNum') {
+            state.tsNum = Math.max(1, Math.min(16, Math.round(v)));
+          } else if (spec.key === 'tsDen') {
+            state.tsDen = v >= 6 ? 8 : 4;
           }
         } else if (state.activeFxEdit) {
           state.fxParams[state.activeFxEdit][spec.key] = v;
@@ -728,28 +743,6 @@ document.getElementById('nudge-right').onclick = () => {
     state.microTiming[state.selectedTrack][state.pLockStep] = Math.min(0.242, (state.microTiming[state.selectedTrack][state.pLockStep] || 0) + NUDGE_STEPS[state.nudgeIdx]);
     renderUI();
   }
-};
-
-document.getElementById('trk-len-input').onchange = (e) => {
-  const total = state.numPages * STEPS_PER_PAGE;
-  const v = Math.max(1, Math.min(total, parseInt(e.target.value, 10) || total));
-  state.tracks[state.selectedTrack].stepLen = v === total ? null : v;
-  renderUI();
-};
-document.getElementById('trk-len-all').onclick = () => {
-  const total = state.numPages * STEPS_PER_PAGE;
-  const v = Math.max(1, Math.min(total, parseInt(document.getElementById('trk-len-input').value, 10) || total));
-  const val = v === total ? null : v;
-  state.tracks.forEach((t) => { t.stepLen = val; });
-  renderUI();
-};
-document.getElementById('ts-num-input').onchange = (e) => {
-  state.tsNum = Math.max(1, Math.min(16, parseInt(e.target.value, 10) || 4));
-  renderUI();
-};
-document.getElementById('ts-den-btn').onclick = () => {
-  state.tsDen = state.tsDen === 4 ? 8 : 4;
-  renderUI();
 };
 
 document.getElementById('kb-mode-trig').onclick = () => { state.kbMode = 'trig'; renderUI(); };
@@ -1109,12 +1102,6 @@ function renderUI() {
 
   const total = state.numPages * STEPS_PER_PAGE;
   const selLen = Math.max(1, Math.min(total, state.tracks[state.selectedTrack].stepLen ?? total));
-  const trkLenInput = document.getElementById('trk-len-input');
-  const tsNumInput = document.getElementById('ts-num-input');
-  trkLenInput.max = total;
-  if (document.activeElement !== trkLenInput) trkLenInput.value = selLen;
-  if (document.activeElement !== tsNumInput) tsNumInput.value = state.tsNum || 4;
-  document.getElementById('ts-den-btn').textContent = `/${state.tsDen || 4}`;
 
   const pageOffset = state.editPage * STEPS_PER_PAGE;
   const lastPlayed = (state.currentStep - 1 + total) % total;
