@@ -1476,11 +1476,14 @@ const GRID_KEY_MAP = {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.ctrlKey && !e.altKey && !e.metaKey && (e.code === 'KeyL' || (e.key || '').toLowerCase() === 'l')) {
+    e.preventDefault();
+    toggleLiveMode();
+    return;
+  }
   if (e.code === 'Space' || e.key === ' ' || e.key === '\u00a0') {
     e.preventDefault();
-    if (e.ctrlKey && e.altKey) {
-      toggleLiveMode();
-    } else if (e.altKey) {
+    if (e.altKey) {
       state.isRecording = !state.isRecording;
       if (state.isRecording) { state.isMuteMode = false; state.isSoloMode = false; state.isLiveRecording = false; }
       else state.pLockStep = null;
