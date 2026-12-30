@@ -264,7 +264,7 @@ body {
   row-gap: 10px;
   column-gap: 2px;
   width: 346px;
-  margin-top: 26px;
+  margin-top: 44px;
 }
 
 .knob-slot {
@@ -404,7 +404,9 @@ body {
 }
 
 .transport-btns .btn {
-  height: 36px;
+  height: 54px;
+  padding: 9px 15px;
+  font-size: 16.5px;
 }
 
 .fx-btns {
