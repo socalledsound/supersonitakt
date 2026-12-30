@@ -95,12 +95,13 @@ export function drawOled(canvas, state, dragNode = null) {
       else if (info.key === 'bpm') val = state.bpm;
       else if (info.key === 'gstr') val = state.globalStartStep;
       else if (info.key === 'glen') val = state.globalTrackLen;
+      else if (info.key === 'swing') val = state.swing;
     } else if (state.activeFxEdit) {
       val = state.fxParams[state.activeFxEdit][info.key];
     } else {
       val = getTrackParam(state, state.selectedTrack, info.key);
     }
-    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'gstr' || info.key === 'glen')
+    const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'gstr' || info.key === 'glen' || info.key === 'swing')
       ? String(Math.round(val ?? 0))
       : (val ?? 0).toFixed(2);
     ctx.fillStyle = state.activeKnob === k ? info.color : '#B8C8D0';

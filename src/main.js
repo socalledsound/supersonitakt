@@ -388,7 +388,7 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     const info = getSpecAndVal();
     if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
     else {
-      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'gstr' || info.spec.key === 'glen');
+      const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'gstr' || info.spec.key === 'glen' || info.spec.key === 'swing');
       const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(2);
       drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
     }
@@ -418,6 +418,7 @@ for (let k = 0; k < 16; k++) {
           else if (spec.key === 'bpm') val = state.bpm;
           else if (spec.key === 'gstr') val = state.globalStartStep;
           else if (spec.key === 'glen') val = state.globalTrackLen;
+          else if (spec.key === 'swing') val = state.swing;
         } else if (state.activeFxEdit) {
           val = state.fxParams[state.activeFxEdit][spec.key];
         } else {
@@ -446,6 +447,8 @@ for (let k = 0; k < 16; k++) {
             state.tracks.forEach((t) => {
               t.stepLen = state.globalTrackLen === totalAfter ? null : state.globalTrackLen;
             });
+          } else if (spec.key === 'swing') {
+            state.swing = Math.max(50, Math.min(75, Math.round(v)));
           }
         } else if (state.activeFxEdit) {
           state.fxParams[state.activeFxEdit][spec.key] = v;
@@ -500,14 +503,15 @@ function startSeq() {
       const tick = state.masterTick;
       state.lastPlayedStep = tick % total;
       state.lastStepTime = now;
+      const swingAmt = (((state.swing ?? 50) - 50) / 100) * 0.5;
       for (let t = 0; t < NUM_TRACKS; t++) {
         const trkLen = Math.max(1, Math.min(total, state.tracks[t].stepLen ?? total));
         const startStep = Math.max(0, Math.min(Math.max(0, trkLen - 2), state.globalStartStep || 0));
         const loopLen = Math.max(1, trkLen - startStep);
         const cur = startStep + (tick % loopLen);
         const nxt = startStep + ((tick + 1) % loopLen);
-        const curOff = state.microTiming[t][cur] || 0;
-        const nxtOff = state.microTiming[t][nxt] || 0;
+        const curOff = (state.microTiming[t][cur] || 0) + (cur % 2 === 1 ? swingAmt : 0);
+        const nxtOff = (state.microTiming[t][nxt] || 0) + (nxt % 2 === 1 ? swingAmt : 0);
         if (state.pattern[t][cur] && curOff >= 0) {
           if (curOff === 0) {
             engine.fireTrack(state, t, cur);
