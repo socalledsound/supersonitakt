@@ -480,8 +480,10 @@ body {
 
 .pad-grid {
   display: grid;
-  grid-template-columns: repeat(4, 100px);
+  grid-template-columns: repeat(4, 95.5px);
   gap: 8px;
+  width: 406px;
+  height: 406px;
   margin-top: 10px;
 }
 
@@ -503,7 +505,7 @@ body {
 }
 
 .pad {
-  height: 74px;
+  height: 95.5px;
   background: var(--cap);
   color: #7a7a85;
   border: 2px solid #34343c;
