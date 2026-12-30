@@ -320,8 +320,8 @@ function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const cx = canvas.width / 2;
-  const cy = 28;
-  const r = 18;
+  const cy = 27;
+  const r = 22;
 
   ctx.strokeStyle = engaged ? color : '#32323A';
   ctx.lineWidth = engaged ? 3 : 1.5;
@@ -349,17 +349,17 @@ function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
   ctx.stroke();
 
   ctx.fillStyle = engaged ? color : '#C8C8D0';
-  ctx.font = 'bold 9.5px Menlo, monospace';
+  ctx.font = 'bold 12px Menlo, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(label, cx, 60);
+  ctx.fillText(label, cx, 66);
   ctx.fillStyle = '#8E9AA0';
-  ctx.font = '18px Menlo, monospace';
-  ctx.fillText(valText, cx, 84);
+  ctx.font = '21px Menlo, monospace';
+  ctx.fillText(valText, cx, 89);
 }
 
 function attachKnob(container, getSpecAndVal, onChange, id) {
   const c = document.createElement('canvas');
-  c.width = 68;
+  c.width = 85;
   c.height = 94;
   container.appendChild(c);
 

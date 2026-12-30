@@ -260,15 +260,15 @@ body {
 
 .knob-grid {
   display: grid;
-  grid-template-columns: repeat(4, 68px);
+  grid-template-columns: repeat(4, 85px);
   row-gap: 10px;
-  column-gap: 44.67px;
+  column-gap: 22px;
   width: 406px;
   margin-top: 26px;
 }
 
 .knob-slot {
-  width: 68px;
+  width: 85px;
   height: 94px;
   display: flex;
   flex-direction: column;
