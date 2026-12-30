@@ -105,12 +105,16 @@ body {
 
 .stem-drop-row {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+  align-self: stretch;
+  justify-content: center;
 }
 
 .stem-drop {
   flex: 1;
-  min-height: 54px;
+  min-width: 116px;
+  min-height: 66px;
   display: flex;
   align-items: center;
   justify-content: center;
