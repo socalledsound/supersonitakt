@@ -118,12 +118,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Right Column: FX + MASTER Buttons above 4x4 Knob Grid -->
-        <div class="upper-right">
-          <div id="fx-btns" class="fx-btns"></div>
-          <div id="knob-grid" class="knob-grid"></div>
-        </div>
       </section>
 
       <!-- Genre Presets Row -->
@@ -133,15 +127,21 @@
         <button id="preset-house-btn" class="btn small cyan-text">HOUSE</button>
         <button id="preset-thing1-btn" class="btn small amber-text">THING 1</button>
         <button id="preset-thing2-btn" class="btn small cyan-text">THING 2</button>
-        <div id="sample-engine-btns" class="sample-engine-btns">
-          <button id="engine-main-btn" class="btn small">MAIN</button>
-          <button id="engine-rev-btn" class="btn small">REVERSE</button>
-          <button id="engine-gran-btn" class="btn small">GRANULAR</button>
-        </div>
       </section>
 
-      <!-- 32 Trigger / Step Pads (4 rows of 8) -->
-      <section id="pad-grid" class="pad-grid"></section>
+      <!-- 16 Trigger / Step Pads (4x4) + Knobs Beside Pads -->
+      <section class="lower-work-area">
+        <div id="pad-grid" class="pad-grid"></div>
+        <div class="upper-right">
+          <div id="fx-btns" class="fx-btns"></div>
+          <div id="sample-engine-btns" class="sample-engine-btns">
+            <button id="engine-main-btn" class="btn small">MAIN</button>
+            <button id="engine-rev-btn" class="btn small">REVERSE</button>
+            <button id="engine-gran-btn" class="btn small">GRANULAR</button>
+          </div>
+          <div id="knob-grid" class="knob-grid"></div>
+        </div>
+      </section>
 
       <!-- 3-Octave Virtual Keyboard -->
       <canvas id="keyboard" width="856" height="112"></canvas>

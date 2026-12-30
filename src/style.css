@@ -165,7 +165,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 68px);
   gap: 10px;
-  margin-top: 21px;
+  margin-top: 4px;
 }
 
 .knob-slot {
@@ -344,9 +344,15 @@ body {
 .btn.active-trk { background: var(--cyan); color: #000; }
 .btn.blink { background: var(--amber); color: #000; }
 
+.lower-work-area {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
 .pad-grid {
   display: grid;
-  grid-template-columns: repeat(4, 204px);
+  grid-template-columns: repeat(4, 100px);
   gap: 8px;
 }
 
@@ -357,10 +363,13 @@ body {
 }
 
 .sample-engine-btns {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.sample-engine-btns .btn {
+  flex: 1;
 }
 
 .pad {
