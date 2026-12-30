@@ -262,9 +262,9 @@ body {
 .knobs-with-func {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: 44px;
-  margin-left: -12px;
+  margin-left: 0;
 }
 
 .mid-func-mute {
@@ -274,10 +274,10 @@ body {
 }
 
 .mid-func-mute .btn {
-  width: 36px;
-  height: 32px;
-  padding: 4px 2px;
-  font-size: 9px;
+  width: 76px;
+  height: 28px;
+  padding: 6px 10px;
+  font-size: 11px;
 }
 
 .knob-grid {
