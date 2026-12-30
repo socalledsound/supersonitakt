@@ -1500,6 +1500,13 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const c = (e.key || '').toLowerCase();
+  if (!e.ctrlKey && !e.altKey && !e.metaKey && c === 'k') {
+    if (!e.repeat) {
+      state.kbKeyboardMode = !state.kbKeyboardMode;
+      renderUI();
+    }
+    return;
+  }
   if (state.kbKeyboardMode) {
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
       e.preventDefault();
