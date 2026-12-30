@@ -183,6 +183,7 @@ body {
 
 .stem-drop.melody {
   margin-left: 0;
+  margin-top: 10px;
   background: rgba(185, 201, 190, 0.392);
   color: var(--text);
   border-color: #ffb6c1;
