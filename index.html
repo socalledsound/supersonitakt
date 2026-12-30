@@ -28,6 +28,11 @@
         <span id="status-text" class="status-text">AUDIO: IDLE (CLICK BOOT)</span>
       </header>
 
+      <div class="title-row">
+        <button id="help-btn" class="btn help-btn" title="Interface Guide">?</button>
+        <span class="supertakt-logo">supertakt</span>
+      </div>
+
       <section class="upper-area">
         <div class="left-main-col">
           <div class="oled-row">
@@ -150,6 +155,23 @@
       <div class="modal-actions">
         <button id="export-cancel-btn" class="btn">CANCEL</button>
         <button id="export-confirm-btn" class="btn amber-text">EXPORT WAV</button>
+      </div>
+    </div>
+  </div>
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card help-modal-card">
+      <div class="col-title amber">SUPERTAKT — QUICK GUIDE</div>
+      <ul class="help-list">
+        <li><strong>Pads 1–8 / 9–16:</strong> Click to trigger &amp; select track. Option-click 1–8 to pick a sound, 9–16 to pick a synth (or drop audio). Ctrl-click to clear.</li>
+        <li><strong>Transport &amp; Recording:</strong> <em>LIVE</em> (4-beat count-in + real-time record), <em>REC</em> (step sequencer; Option-click step for p-locks), <em>PLAY</em>, <em>STOP</em>.</li>
+        <li><strong>Shortcuts:</strong> Space = Play/Stop · Cmd+Space = Step Rec · Ctrl+Space = Live Rec · ◀/▶ = Octave.</li>
+        <li><strong>SOLO / MUTE &amp; FX:</strong> Engage <em>SOLO</em> or <em>MUTE</em>, then click pads. Click <em>1–4</em> to edit FX; Option-click <em>1–4</em> to swap FX.</li>
+        <li><strong>Knobs &amp; MASTER/TRACK:</strong> Drag knobs vertically (p-locked on selected step). Click <em>MASTER</em> for global settings; Option-click <em>TRACK</em> for MAIN / REVERSE / GRANULAR.</li>
+        <li><strong>OLED &amp; Drop Zones:</strong> Drag envelope nodes on the waveform. Drop audio onto the rhythm or melody zones to extract transients &amp; pitches into steps.</li>
+        <li><strong>Keyboard &amp; Presets:</strong> Toggle the keyboard icon for pitched keys. Use <em>SAVE / LOAD / CLEAR / EXPORT</em>, slots <em>1–4</em>, and genre presets.</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="help-close-btn" class="btn amber-text">CLOSE</button>
       </div>
     </div>
   </div>

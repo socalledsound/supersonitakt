@@ -325,7 +325,7 @@ function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
   ctx.lineTo(cx + Math.cos(ang) * (r - 4), cy + Math.sin(ang) * (r - 4));
   ctx.stroke();
 
-  ctx.fillStyle = engaged ? color : '#C8C8D0';
+  ctx.fillStyle = engaged ? color : '#F5B82E';
   ctx.font = 'bold 12px Menlo, monospace';
   ctx.textAlign = 'center';
   ctx.fillText(label, cx, 66);
@@ -1466,6 +1466,11 @@ blinkTimer = setInterval(() => {
     renderUI();
   }
 }, 400);
+
+const helpModal = document.getElementById('help-modal');
+document.getElementById('help-btn').onclick = () => helpModal.classList.remove('hidden');
+document.getElementById('help-close-btn').onclick = () => helpModal.classList.add('hidden');
+helpModal.onclick = (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); };
 
 renderUI();
 

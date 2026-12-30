@@ -318,7 +318,7 @@ body {
 
 .pad-side-btns .btn.fx-slot-btn {
   padding: 2px 3px;
-  font-size: 8.5px;
+  font-size: 10.2px;
   line-height: 1.1;
   white-space: pre-line;
 }
@@ -482,7 +482,7 @@ body {
 .fx-btns {
   display: flex;
   gap: 6px;
-  margin-left: 0;
+  margin-left: 16px;
   margin-top: 73px;
 }
 
@@ -594,7 +594,7 @@ body {
   border-radius: 4px;
   padding: 6px;
   font-family: inherit;
-  font-size: 9.5px;
+  font-size: 11.4px;
   font-weight: bold;
   text-align: center;
   word-break: break-all;
@@ -652,6 +652,56 @@ body {
   font-weight: bold;
   text-align: left;
   cursor: pointer;
+}
+
+#minus-page-btn,
+#plus-page-btn {
+  color: var(--amber);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.help-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--amber);
+  font-family: 'Futura', 'Century Gothic', 'Avenir Next', sans-serif;
+  font-size: 14px;
+}
+
+.supertakt-logo {
+  font-family: 'Futura', 'Century Gothic', 'Avenir Next', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 3.5px;
+  color: #e8eaee;
+  line-height: 1;
+}
+
+.help-modal-card {
+  width: 520px;
+  max-width: 92vw;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.help-list strong {
+  color: var(--amber);
 }
 
 .fx-picker-item:hover,
