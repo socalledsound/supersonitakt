@@ -341,7 +341,7 @@ function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
   ctx.arc(cx, cy, r + 1, 0.75 * Math.PI, 0.75 * Math.PI + norm * 1.5 * Math.PI);
   ctx.stroke();
 
-  ctx.fillStyle = '#2C2C32';
+  ctx.fillStyle = 'rgb(16, 18, 17)';
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();

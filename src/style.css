@@ -1,6 +1,6 @@
 :root {
   --bg: #1b1b1e;
-  --cap: #26262b;
+  --cap: rgb(16, 18, 17);
   --oled: #0d1216;
   --red: #ff4d3d;
   --amber: #f5b82e;
@@ -269,7 +269,7 @@ body {
 .pads-with-solo-mute {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 20px;
   margin-top: 10px;
 }
 
@@ -475,7 +475,7 @@ body {
 .btn.small { flex: 1; padding: 6px 0; }
 .btn.boot { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
 .btn.func { background: var(--amber); color: #000; }
-.btn.solo { background: #000; color: var(--amber); border-color: var(--amber); }
+.btn.solo { background: var(--cap); color: var(--amber); border-color: var(--amber); }
 .btn.active-solo { background: var(--amber); color: #000; border-color: var(--amber); }
 .btn.amber-text { color: var(--amber); }
 .btn.cyan-text { color: var(--cyan); }
@@ -570,8 +570,8 @@ body {
 
 .pad:nth-child(-n+8) { color: var(--amber); }
 .pad:nth-child(n+9) { color: var(--cyan); }
-.pad.loaded { background: #2c2e35; }
-.pad.synth { background: #232b36; }
+.pad.loaded { background: var(--cap); }
+.pad.synth { background: var(--cap); }
 .pad.selected { background: #203038; border-color: var(--cyan); }
 .pad.step-on { background: #3b1c1a; color: var(--red); }
 .pad.plock { border-color: var(--amber); }
