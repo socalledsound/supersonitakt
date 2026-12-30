@@ -203,6 +203,7 @@ document.getElementById('boot-btn').onclick = async () => {
     if (SYNTH_DEFS.hiphopKick) first8Synths[0] = 'hiphopKick';
     if (SYNTH_DEFS.snareCrisp) first8Synths[1] = 'snareCrisp';
     if (SYNTH_DEFS.dubHat) first8Synths[2] = 'dubHat';
+    if (SYNTH_DEFS.additive) first8Synths[4] = 'additive';
     first8Synths.forEach((sym, i) => engine.loadSynthDef(state.tracks[8 + i], sym));
 
     const lpStatus = await launchpad.init({

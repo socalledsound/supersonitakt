@@ -307,6 +307,30 @@ export const SYNTH_DEFS = {
     { key: 'shift',    label: 'SHIFT', min: 0.5, max: 3.0, warp: 'lin', def: 1.6,  color: '#F5B82E' },
     { key: 'duration', label: 'DUR',   min: 0.05, max: 1.2, warp: 'exp', def: 0.4, color: '#6EEB83' },
   ],
+  additive: [
+    { key: 'amp',      label: 'AMP',  min: 0, max: 1.5,   warp: 'lin', def: 0.8,  color: '#FF4D3D' },
+    { key: 'freq',     label: 'FREQ', min: 50, max: 800,  warp: 'exp', def: 200,  color: '#FF8C24' },
+    { key: 'duration', label: 'DUR',  min: 0.05, max: 3.0, warp: 'exp', def: 0.6, color: '#F5B82E' },
+  ],
+  mallet: [
+    { key: 'amp',      label: 'AMP',  min: 0, max: 1.5,    warp: 'lin', def: 0.8, color: '#FF4D3D' },
+    { key: 'freq',     label: 'FREQ', min: 80, max: 2000,  warp: 'exp', def: 440, color: '#FF8C24' },
+    { key: 'velocity', label: 'VEL',  min: 0.1, max: 1.5,  warp: 'lin', def: 1.0, color: '#F5B82E' },
+    { key: 'pan',      label: 'PAN',  min: -1, max: 1,     warp: 'lin', def: 0.0, color: '#6EEB83' },
+    { key: 'duration', label: 'DUR',  min: 0.05, max: 2.0, warp: 'exp', def: 0.9, color: '#4DE1FF' },
+  ],
+  organ1: [
+    { key: 'amp',      label: 'AMP',  min: 0, max: 1.5,    warp: 'lin', def: 0.8, color: '#FF4D3D' },
+    { key: 'freq',     label: 'FREQ', min: 55, max: 1760,  warp: 'exp', def: 440, color: '#FF8C24' },
+    { key: 'pan',      label: 'PAN',  min: -1, max: 1,     warp: 'lin', def: 0.0, color: '#F5B82E' },
+    { key: 'duration', label: 'DUR',  min: 0.05, max: 3.0, warp: 'exp', def: 0.5, color: '#6EEB83' },
+  ],
+  organ2: [
+    { key: 'amp',      label: 'AMP',  min: 0, max: 1.5,    warp: 'lin', def: 0.8, color: '#FF4D3D' },
+    { key: 'freq',     label: 'FREQ', min: 55, max: 1760,  warp: 'exp', def: 440, color: '#FF8C24' },
+    { key: 'pan',      label: 'PAN',  min: -1, max: 1,     warp: 'lin', def: 0.0, color: '#F5B82E' },
+    { key: 'duration', label: 'DUR',  min: 0.05, max: 3.0, warp: 'exp', def: 1.0, color: '#6EEB83' },
+  ],
 };
 
 export function defaultsForFx(defName) {
