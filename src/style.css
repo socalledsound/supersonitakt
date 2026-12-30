@@ -215,7 +215,6 @@ body {
   display: flex;
   gap: 18px;
   align-items: flex-start;
-  margin-left: 86px;
 }
 
 .oled-right-stack {
@@ -312,7 +311,6 @@ body {
 .mid-controls {
   display: flex;
   justify-content: flex-start;
-  margin-left: 86px;
 }
 
 .mid-controls .transport-col {
