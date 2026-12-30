@@ -270,8 +270,15 @@ body {
 
 .mid-controls {
   display: flex;
-  gap: 18px;
-  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.mid-controls .transport-col {
+  width: 424px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .left-controls {
