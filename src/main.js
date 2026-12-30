@@ -311,15 +311,7 @@ Object.keys(SYNTH_DEFS).forEach((name) => {
   synthsList.appendChild(el);
 });
 
-const fxList = document.getElementById('fx-list');
-Object.keys(FX_DEFS).forEach((name) => {
-  const el = document.createElement('div');
-  el.className = 'drag-item fx';
-  el.textContent = `\\${name}`;
-  el.draggable = true;
-  el.ondragstart = (e) => e.dataTransfer.setData('application/x-fx', name);
-  fxList.appendChild(el);
-});
+// FX picker menu (Option-click an FX slot)
 
 // --- Knobs (Master + 4x4 Grid) ---
 function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
@@ -753,7 +745,44 @@ document.getElementById('nudge-right').onclick = () => {
 
 document.getElementById('kb-mode-pitch').onclick = () => { state.kbKeyboardMode = !state.kbKeyboardMode; renderUI(); };
 
-// FX buttons (MSTR, TRK, then 1..4 swappable slots; 2-page support for multi-param FX)
+// FX picker popup menu on Option-click
+let fxPickerEl = null;
+function closeFxPicker() {
+  if (fxPickerEl) {
+    fxPickerEl.remove();
+    fxPickerEl = null;
+  }
+}
+document.addEventListener('mousedown', (e) => {
+  if (fxPickerEl && !fxPickerEl.contains(e.target)) closeFxPicker();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFxPicker();
+});
+function openFxPicker(slotKey, anchorBtn) {
+  closeFxPicker();
+  const menu = document.createElement('div');
+  menu.className = 'fx-picker-menu';
+  const rect = anchorBtn.getBoundingClientRect();
+  menu.style.left = `${rect.right + 6}px`;
+  menu.style.top = `${rect.top}px`;
+  Object.keys(FX_DEFS).forEach((name) => {
+    const item = document.createElement('button');
+    item.className = 'fx-picker-item';
+    if (state.fxSlotDefs[slotKey] === name) item.classList.add('active');
+    item.textContent = `\\${name}`;
+    item.onclick = () => {
+      engine.swapFxSlot(state, slotKey, name);
+      closeFxPicker();
+      renderUI();
+    };
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
+  fxPickerEl = menu;
+}
+
+// FX buttons (MSTR, TRK, then 1..4 swappable slots; Option-click slot to pick FX)
 const fxBtnsEl = document.getElementById('fx-btns');
 const fxSlotBtnsEl = document.getElementById('fx-slot-btns');
 const fxKeys = ['master', 'trk', 'rev', 'eq', 'res', 'del'];
@@ -761,8 +790,14 @@ const fxEls = fxKeys.map((k, idx) => {
   const isSlot = idx >= 2;
   const b = document.createElement('button');
   b.className = isSlot ? 'btn fx-slot-btn' : 'btn fx-mode-btn';
+  if (isSlot) b.title = 'Click to edit FX · Option-click to change FX';
   b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
-  b.onclick = () => {
+  b.onclick = (e) => {
+    if (isSlot && e.altKey) {
+      openFxPicker(k, b);
+      return;
+    }
+    closeFxPicker();
     if (k === 'trk') {
       state.activeFxEdit = null;
       state.isMasterEdit = false;
@@ -788,17 +823,6 @@ const fxEls = fxKeys.map((k, idx) => {
     }
     renderUI();
   };
-  if (k !== 'trk' && k !== 'master') {
-    b.ondragover = (e) => e.preventDefault();
-    b.ondrop = (e) => {
-      e.preventDefault();
-      const fxName = e.dataTransfer.getData('application/x-fx');
-      if (fxName && FX_DEFS[fxName]) {
-        engine.swapFxSlot(state, k, fxName);
-        renderUI();
-      }
-    };
-  }
   (isSlot ? fxSlotBtnsEl : fxBtnsEl).appendChild(b);
   return b;
 });
