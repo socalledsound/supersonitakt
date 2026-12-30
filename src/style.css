@@ -211,6 +211,18 @@ body {
   align-items: flex-start;
 }
 
+.oled-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oled-right-top {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
 .save-col {
   display: flex;
   flex-direction: column;
