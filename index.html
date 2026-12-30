@@ -47,21 +47,8 @@
           <div class="oled-row">
             <!-- OLED Canvas (widened left over former M.VOL / BPM space) -->
             <canvas id="oled" width="492" height="190"></canvas>
-          </div>
-
-          <!-- Middle Controls: 10px below OLED -->
-          <div class="mid-controls">
-            <div class="left-controls">
-              <div class="btn-pair">
-                <button id="save-btn" class="btn amber-text">SAVE</button>
-                <button id="load-btn" class="btn cyan-text">LOAD</button>
-                <button id="clear-btn" class="btn red-text">CLEAR</button>
-                <button id="export-btn" class="btn amber-text export-top-btn">EXPORT</button>
-              </div>
-              <div class="stem-drop-row">
-                <div id="stem-drop" class="stem-drop" title="Drop a drum/rhythm stem to map transients + microtiming + amp p-locks onto the selected track">STEM → STEPS</div>
-                <div id="melody-drop" class="stem-drop melody" title="Drop a melodic stem (piano/bass/lead) to extract pitch + rhythm + microtiming + amp p-locks">MELODY → STEPS</div>
-              </div>
+            <!-- Page LEDs, Page/Preset, and Func/Mute block right of Display -->
+            <div class="oled-side-controls">
               <div id="page-leds" class="page-leds"></div>
               <div class="page-preset-grid">
                 <div class="btn-pair">
@@ -76,6 +63,22 @@
               <div class="btn-pair">
                 <button id="func-btn" class="btn func">FUNC</button>
                 <button id="mute-btn" class="btn">MUTE</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Controls: 10px below OLED -->
+          <div class="mid-controls">
+            <div class="left-controls">
+              <div class="btn-pair">
+                <button id="save-btn" class="btn amber-text">SAVE</button>
+                <button id="load-btn" class="btn cyan-text">LOAD</button>
+                <button id="clear-btn" class="btn red-text">CLEAR</button>
+                <button id="export-btn" class="btn amber-text export-top-btn">EXPORT</button>
+              </div>
+              <div class="stem-drop-row">
+                <div id="stem-drop" class="stem-drop" title="Drop a drum/rhythm stem to map transients + microtiming + amp p-locks onto the selected track">STEM → STEPS</div>
+                <div id="melody-drop" class="stem-drop melody" title="Drop a melodic stem (piano/bass/lead) to extract pitch + rhythm + microtiming + amp p-locks">MELODY → STEPS</div>
               </div>
             </div>
 

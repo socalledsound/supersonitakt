@@ -203,8 +203,14 @@ body {
 
 .oled-row {
   display: flex;
-  gap: 14px;
+  gap: 18px;
   align-items: flex-start;
+}
+
+.oled-side-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .upper-right {
