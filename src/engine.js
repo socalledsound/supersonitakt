@@ -189,9 +189,17 @@ export class AudioEngine {
         'lvl3', getTrackParam(state, idx, 'lvl3', step) ?? trk.envLvls[3],
         ...fxArgs
       );
+      const basePlayRate = Math.abs(pStretch - 1.0) > 0.005 ? 1 / pStretch : pRate;
       trk.playStartTime = performance.now() / 1000;
-      trk.playStartPos = pStart;
-      trk.playRate = Math.abs(pStretch - 1.0) > 0.005 ? 1 / pStretch : pRate;
+      trk.playEngine = eng;
+      trk.playGrainFreq = pGrainFreq;
+      if (eng === 'reverse') {
+        trk.playStartPos = Math.max(0, Math.min(1, 1 - pStart));
+        trk.playRate = -basePlayRate;
+      } else {
+        trk.playStartPos = pStart;
+        trk.playRate = basePlayRate;
+      }
     }
   }
 

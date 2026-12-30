@@ -65,7 +65,8 @@ function ensurePlayheadAnim() {
     const now = performance.now() / 1000;
     const anyPlaying = state.tracks.some((t) => {
       if (t.playStartTime === null || t.duration <= 0) return false;
-      const maxPlay = Math.min(t.duration, t.atk + t.len + t.rel);
+      const envDur = t.atk + t.len + t.rel;
+      const maxPlay = (t.playEngine || 'main') === 'granular' ? envDur : Math.min(t.duration, envDur);
       return now - t.playStartTime < maxPlay;
     });
     drawOled(oledCanvas, state, dragEnvNode);

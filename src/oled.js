@@ -159,9 +159,20 @@ export function drawOled(canvas, state, dragNode = null) {
     // Playhead
     if (trk.playStartTime !== null) {
       const elapsed = performance.now() / 1000 - trk.playStartTime;
-      const maxPlay = Math.min(dur, (p3 - p0) * dur);
+      const eng = trk.playEngine || 'main';
+      const envDur = (trk.atk || 0.005) + (trk.len || 1.0) + (trk.rel || 0.05);
+      const maxPlay = eng === 'granular' ? envDur : Math.min(dur, envDur);
       if (elapsed >= 0 && elapsed < maxPlay) {
-        const normPos = Math.min(1, Math.max(0, trk.playStartPos + (elapsed * trk.playRate) / dur));
+        let normPos;
+        if (eng === 'granular') {
+          const gIdx = Math.floor(elapsed * (trk.playGrainFreq || 14.0));
+          const s = Math.sin(gIdx * 12.9898 + trk.playStartTime * 78.233) * 43758.5453;
+          const h = Math.abs(s - Math.floor(s));
+          const sp = trk.playStartPos || 0;
+          normPos = Math.min(1, Math.max(0, sp + h * Math.max(0.05, 0.98 - sp)));
+        } else {
+          normPos = Math.min(1, Math.max(0, trk.playStartPos + (elapsed * trk.playRate) / dur));
+        }
         ctx.strokeStyle = '#F5B82E';
         ctx.lineWidth = 2;
         ctx.beginPath();
