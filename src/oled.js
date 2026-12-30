@@ -103,7 +103,7 @@ export function drawOled(canvas, state, dragNode = null) {
     }
     const valStr = state.isMasterEdit && (info.key === 'bpm' || info.key === 'gstr' || info.key === 'glen' || info.key === 'swing')
       ? String(Math.round(val ?? 0))
-      : (val ?? 0).toFixed(2);
+      : (val ?? 0).toFixed(info.key === 'rateRand' ? 3 : 2);
     ctx.fillStyle = state.activeKnob === k ? info.color : '#B8C8D0';
     ctx.fillText(`${info.label.padEnd(5, ' ')} ${valStr}`, 12 + col * 118, 56 + row * 14);
   });

@@ -391,7 +391,7 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
     if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
     else {
       const isInt = state.isMasterEdit && (info.spec.key === 'bpm' || info.spec.key === 'gstr' || info.spec.key === 'glen' || info.spec.key === 'swing');
-      const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(2);
+      const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(info.spec.key === 'rateRand' ? 3 : 2);
       drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
     }
   };
