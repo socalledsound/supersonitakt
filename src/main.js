@@ -761,7 +761,33 @@ function openFxPicker(slotKey, anchorBtn) {
   fxPickerEl = menu;
 }
 
-// FX buttons (MSTR, TRK, then 1..4 swappable slots; Option-click slot to pick FX)
+function openEnginePicker(anchorBtn) {
+  const trk = state.tracks[state.selectedTrack];
+  if (!trk || trk.mode !== 'sample') return;
+  closeFxPicker();
+  const menu = document.createElement('div');
+  menu.className = 'fx-picker-menu';
+  const rect = anchorBtn.getBoundingClientRect();
+  menu.style.left = `${rect.left}px`;
+  menu.style.top = `${rect.bottom + 6}px`;
+  const curEng = trk.sampleEngine || 'main';
+  [['main', 'MAIN'], ['reverse', 'REVERSE'], ['granular', 'GRANULAR']].forEach(([engKey, lbl]) => {
+    const item = document.createElement('button');
+    item.className = 'fx-picker-item';
+    if (curEng === engKey) item.classList.add('active');
+    item.textContent = lbl;
+    item.onclick = () => {
+      trk.sampleEngine = engKey;
+      closeFxPicker();
+      renderUI();
+    };
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
+  fxPickerEl = menu;
+}
+
+// FX buttons (MSTR, TRK directly over knobs; 4 FX slots under SOLO/MUTE)
 const fxBtnsEl = document.getElementById('fx-btns');
 const fxSlotBtnsEl = document.getElementById('fx-slot-btns');
 const fxKeys = ['master', 'trk', 'rev', 'eq', 'res', 'del'];
@@ -770,10 +796,15 @@ const fxEls = fxKeys.map((k, idx) => {
   const b = document.createElement('button');
   b.className = isSlot ? 'btn fx-slot-btn' : 'btn fx-mode-btn';
   if (isSlot) b.title = 'Click to edit FX · Option-click to change FX';
+  if (k === 'trk') b.title = 'Click to view track knobs · Option-click to pick playback engine';
   b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
   b.onclick = (e) => {
     if (isSlot && e.altKey) {
       openFxPicker(k, b);
+      return;
+    }
+    if (k === 'trk' && e.altKey) {
+      openEnginePicker(b);
       return;
     }
     closeFxPicker();
@@ -977,19 +1008,6 @@ document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('hou
 document.getElementById('preset-thing1-btn').onclick = () => loadSessionPreset('thing1.json');
 document.getElementById('preset-thing2-btn').onclick = () => loadSessionPreset('thing2.json');
 
-document.getElementById('engine-main-btn').onclick = () => {
-  const trk = state.tracks[state.selectedTrack];
-  if (trk.mode === 'sample') { trk.sampleEngine = 'main'; renderUI(); }
-};
-document.getElementById('engine-rev-btn').onclick = () => {
-  const trk = state.tracks[state.selectedTrack];
-  if (trk.mode === 'sample') { trk.sampleEngine = 'reverse'; renderUI(); }
-};
-document.getElementById('engine-gran-btn').onclick = () => {
-  const trk = state.tracks[state.selectedTrack];
-  if (trk.mode === 'sample') { trk.sampleEngine = 'granular'; renderUI(); }
-};
-
 document.getElementById('clear-btn').onclick = () => {
   const total = state.numPages * STEPS_PER_PAGE;
   state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));
@@ -1123,15 +1141,6 @@ function renderUI() {
   expBtn.classList.toggle('active-rec', state.isExporting);
 
   document.getElementById('kb-mode-pitch').classList.toggle('active-trk', state.kbKeyboardMode);
-
-  const selTrk = state.tracks[state.selectedTrack];
-  const isSample = selTrk?.mode === 'sample';
-  const eng = selTrk?.sampleEngine || 'main';
-  const engGroup = document.getElementById('sample-engine-btns');
-  if (engGroup) engGroup.style.display = isSample ? 'flex' : 'none';
-  document.getElementById('engine-main-btn').classList.toggle('active-trk', isSample && eng === 'main');
-  document.getElementById('engine-rev-btn').classList.toggle('active-trk', isSample && eng === 'reverse');
-  document.getElementById('engine-gran-btn').classList.toggle('active-fx', isSample && eng === 'granular');
 
   fxEls.forEach((el, idx) => {
     const k = fxKeys[idx];

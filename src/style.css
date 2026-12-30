@@ -312,7 +312,7 @@ body {
   row-gap: 10px;
   column-gap: 2px;
   width: 346px;
-  margin-top: 59px;
+  margin-top: 4px;
 }
 
 .knob-slot {
@@ -460,20 +460,21 @@ body {
 .fx-btns {
   display: flex;
   gap: 6px;
-  margin-left: 20px;
+  margin-left: 0;
+  margin-top: 73px;
 }
 
 .fx-btns .btn {
-  flex: 0 0 46px;
-  height: 32px;
+  flex: 0 0 68px;
+  height: 48px;
   padding: 2px 3px;
-  font-size: 8.5px;
+  font-size: 15px;
   line-height: 1.1;
   white-space: pre-line;
 }
 
 .fx-btns .btn.fx-mode-btn {
-  font-size: 10.5px;
+  font-size: 15px;
 }
 
 .btn {
@@ -561,17 +562,6 @@ body {
   padding: 5px 2px;
   font-size: 9px;
   white-space: nowrap;
-}
-
-.sample-engine-btns {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 20px;
-}
-
-.sample-engine-btns .btn {
-  flex: 1;
 }
 
 .pad {
