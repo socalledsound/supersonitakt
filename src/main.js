@@ -1104,14 +1104,15 @@ document.getElementById('file-loader').onchange = async (e) => {
   renderUI();
 };
 
-function openPadPicker(trackIdx, anchorBtn) {
+function openPadPicker(trackIdx, anchorBtn, forceSynth = null) {
   closeFxPicker();
   const menu = document.createElement('div');
   menu.className = 'fx-picker-menu';
   const rect = anchorBtn.getBoundingClientRect();
   menu.style.left = `${rect.right + 6}px`;
   menu.style.top = `${rect.top}px`;
-  if (trackIdx < 8) {
+  const showSynth = forceSynth !== null ? forceSynth : (trackIdx >= 8);
+  if (!showSynth) {
     sndsPalette.forEach((filename) => {
       const item = document.createElement('button');
       item.className = 'fx-picker-item';
@@ -1179,7 +1180,8 @@ const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
     if (wasLongPress()) return;
     const isOpt = consumeOpt(e);
     if (isOpt && !state.isRecording) {
-      openPadPicker(i, b);
+      const showSynth = i < 8 ? e.shiftKey : !e.shiftKey;
+      openPadPicker(i, b, showSynth);
       return;
     }
     closeFxPicker();

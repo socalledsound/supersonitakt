@@ -610,8 +610,8 @@ body {
 
 .pad:nth-child(-n+8) { color: var(--amber); }
 .pad:nth-child(n+9) { color: var(--cyan); }
-.pad.loaded { background: var(--cap); }
-.pad.synth { background: var(--cap); }
+.pad.loaded { background: var(--cap); color: var(--amber); }
+.pad.synth { background: var(--cap); color: var(--cyan); }
 .pad.selected { background: #203038; border-color: var(--cyan); }
 .pad.step-on { background: #3b1c1a; color: var(--red); }
 .pad.plock { border-color: var(--amber); }
