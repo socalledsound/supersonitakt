@@ -329,7 +329,7 @@ body {
   row-gap: 10px;
   column-gap: 2px;
   width: 346px;
-  margin-top: 4px;
+  margin-top: 11px;
 }
 
 .knob-slot {
@@ -469,9 +469,9 @@ body {
 }
 
 .transport-btns .btn {
-  height: 40.5px;
-  padding: 6.75px 11.25px;
-  font-size: 12.4px;
+  height: 47.25px;
+  padding: 7.875px 13.125px;
+  font-size: 14.45px;
   border-radius: 6px;
 }
 
