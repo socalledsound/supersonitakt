@@ -543,7 +543,8 @@ body {
 .genre-presets {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  width: 258px;
   gap: 6px;
   margin: 10px 0 10px 20px;
 }
@@ -551,7 +552,15 @@ body {
 .genre-preset-btns {
   display: flex;
   align-items: center;
-  gap: 8px;
+  width: 100%;
+  gap: 4px;
+}
+
+.genre-preset-btns .btn {
+  flex: 1;
+  padding: 5px 2px;
+  font-size: 9px;
+  white-space: nowrap;
 }
 
 .sample-engine-btns {
