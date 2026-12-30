@@ -266,6 +266,7 @@ body {
   justify-content: center;
   width: 100%;
   margin-top: 15px;
+  margin-left: 20px;
 }
 
 .pads-with-solo-mute {
@@ -421,8 +422,8 @@ body {
 }
 
 .nudge-horiz { display: flex; gap: 6px; }
-.nudge-vert { width: 32px; height: 22px; padding: 0; }
-.nudge-btn { width: 64px; height: 24px; font-size: 9.5px; }
+.nudge-vert { width: 32px; height: 22px; padding: 0; color: var(--amber); }
+.nudge-btn { width: 64px; height: 24px; font-size: 9.5px; color: var(--amber); }
 
 .nudge-export-row {
   display: flex;
@@ -468,10 +469,15 @@ body {
 }
 
 .transport-btns .btn {
-  height: 54px;
-  padding: 9px 15px;
-  font-size: 16.5px;
+  height: 40.5px;
+  padding: 6.75px 11.25px;
+  font-size: 12.4px;
+  border-radius: 6px;
 }
+
+#live-btn { color: rgb(125, 64, 153); }
+#rec-btn { color: var(--red); }
+#play-btn, #stop-btn { color: var(--amber); }
 
 .fx-btns {
   display: flex;
