@@ -376,6 +376,7 @@ export function createInitialState() {
     isLiveRecording: false,
     liveCountdown: null,
     isMuteMode: false,
+    isSoloMode: false,
     kbKeyboardMode: false,
     isPlaying: false,
     exportSeqs: 2,
@@ -395,6 +396,7 @@ export function createInitialState() {
     pLocks: Array.from({ length: NUM_TRACKS }, () => Array(STEPS_PER_PAGE).fill(null)),
     microTiming: Array.from({ length: NUM_TRACKS }, () => Array(STEPS_PER_PAGE).fill(0)),
     mutedTracks: Array(NUM_TRACKS).fill(false),
+    soloedTracks: Array(NUM_TRACKS).fill(false),
     fxParams: {
       rev: defaultsForFx('dtReverb'),
       eq:  defaultsForFx('dtEQ'),

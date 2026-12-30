@@ -142,7 +142,8 @@ export class AudioEngine {
   }
 
   fireTrack(state, idx, step = null) {
-    if (!this.ready || state.mutedTracks[idx]) return;
+    const hasSolo = state.soloedTracks?.some(Boolean);
+    if (!this.ready || (hasSolo ? !state.soloedTracks[idx] : state.mutedTracks[idx])) return;
     const trk = state.tracks[idx];
     const prob = getTrackParam(state, idx, 'prob', step) ?? 100;
     if (step !== null && Math.random() * 100 >= prob) return;

@@ -204,7 +204,10 @@ document.getElementById('boot-btn').onclick = async () => {
 
     const lpStatus = await launchpad.init({
       onTrackPad: (i) => {
-        if (state.isMuteMode) {
+        if (state.isSoloMode) {
+        state.soloedTracks[idx] = !state.soloedTracks[idx];
+        state.selectedTrack = idx;
+      } else if (state.isMuteMode) {
           state.mutedTracks[i] = !state.mutedTracks[i];
           state.selectedTrack = i;
         } else if (state.isLiveRecording) {
@@ -257,7 +260,10 @@ document.getElementById('boot-btn').onclick = async () => {
           renderUI();
         } else if (cc === 3) {
           state.isMuteMode = !state.isMuteMode;
-          if (state.isMuteMode) { state.isRecording = false; state.pLockStep = null; }
+          if (state.isSoloMode) {
+        state.soloedTracks[idx] = !state.soloedTracks[idx];
+        state.selectedTrack = idx;
+      } else if (state.isMuteMode) { state.isRecording = false; state.pLockStep = null; }
           renderUI();
         } else if (cc === 50) {
           const total = state.numPages * STEPS_PER_PAGE;
@@ -693,12 +699,12 @@ document.getElementById('export-btn').onclick = () => {
 };
 document.getElementById('mute-btn').onclick = () => {
   state.isMuteMode = !state.isMuteMode;
-  if (state.isMuteMode) { state.isRecording = false; state.pLockStep = null; }
+  if (state.isMuteMode) { state.isRecording = false; state.isSoloMode = false; state.pLockStep = null; }
   renderUI();
 };
-document.getElementById('func-btn').onclick = () => {
-  state.editPage = (state.editPage + 1) % state.numPages;
-  state.pLockStep = null;
+document.getElementById('solo-btn').onclick = () => {
+  state.isSoloMode = !state.isSoloMode;
+  if (state.isSoloMode) { state.isRecording = false; state.isMuteMode = false; state.pLockStep = null; }
   renderUI();
 };
 document.getElementById('page-btn').onclick = () => {
@@ -1034,6 +1040,9 @@ const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
       state.pattern[state.selectedTrack][g] = true;
       state.pLocks[state.selectedTrack][g] ||= {};
       state.pLockStep = state.pLockStep === g ? null : g;
+    } else if (state.isSoloMode) {
+      state.soloedTracks[i] = !state.soloedTracks[i];
+      state.selectedTrack = i;
     } else if (state.isMuteMode) {
       state.mutedTracks[i] = !state.mutedTracks[i];
       state.selectedTrack = i;
@@ -1070,6 +1079,7 @@ function renderUI() {
   document.getElementById('live-btn').classList.toggle('active-rec', state.isLiveRecording || state.liveCountdown !== null);
   document.getElementById('play-btn').classList.toggle('active-play', state.isPlaying);
   document.getElementById('mute-btn').classList.toggle('active-mute', state.isMuteMode);
+  document.getElementById('solo-btn').classList.toggle('active-solo', state.isSoloMode);
   const expBtn = document.getElementById('export-btn');
   expBtn.textContent = state.isExporting ? '■ REC..' : 'EXPORT';
   expBtn.classList.toggle('active-rec', state.isExporting);
@@ -1136,6 +1146,7 @@ function renderUI() {
     if (state.isRecording && inLen && state.pLocks[state.selectedTrack][g]) el.classList.add('plock');
     if (state.isRecording && inLen && state.pLockStep === g) el.classList.add('plock-active');
     if (state.mutedTracks[i]) el.classList.add('muted');
+    if (state.soloedTracks[i]) el.classList.add('soloed');
     const isHead = state.isPlaying && (state.isRecording ? (inLen && g === selLastPlayed) : g === lastPlayed);
     if (isHead) el.classList.add('playhead');
   });
@@ -1371,7 +1382,10 @@ window.addEventListener('keydown', (e) => {
     const idx = GRID_KEY_MAP[c];
     if (idx !== undefined && idx < NUM_TRACKS && !kbHeldKeys.has(c)) {
       kbHeldKeys.add(c);
-      if (state.isMuteMode) {
+      if (state.isSoloMode) {
+        state.soloedTracks[idx] = !state.soloedTracks[idx];
+        state.selectedTrack = idx;
+      } else if (state.isMuteMode) {
         state.mutedTracks[idx] = !state.mutedTracks[idx];
         state.selectedTrack = idx;
       } else if (state.isLiveRecording) {

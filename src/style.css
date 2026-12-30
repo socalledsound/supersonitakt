@@ -215,6 +215,7 @@ body {
   display: flex;
   gap: 18px;
   align-items: flex-start;
+  margin-left: 86px;
 }
 
 .oled-right-stack {
@@ -260,26 +261,33 @@ body {
 }
 
 .transport-row {
-  position: relative;
   display: flex;
   justify-content: center;
   width: 100%;
   margin-top: 15px;
 }
 
-.mid-func-mute {
-  position: absolute;
-  left: calc(50% + 212px);
-  top: 0;
+.pads-with-solo-mute {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
 }
 
-.mid-func-mute .btn {
+.pads-with-solo-mute .pad-grid {
+  margin-top: 0;
+}
+
+.pad-side-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pad-side-btns .btn {
   width: 76px;
-  height: 25px;
-  padding: 4px 10px;
+  height: 28px;
+  padding: 6px 10px;
   font-size: 11px;
 }
 
@@ -304,6 +312,7 @@ body {
 .mid-controls {
   display: flex;
   justify-content: flex-start;
+  margin-left: 86px;
 }
 
 .mid-controls .transport-col {
@@ -468,6 +477,8 @@ body {
 .btn.small { flex: 1; padding: 6px 0; }
 .btn.boot { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
 .btn.func { background: var(--amber); color: #000; }
+.btn.solo { background: #000; color: var(--amber); border-color: var(--amber); }
+.btn.active-solo { background: var(--amber); color: #000; border-color: var(--amber); }
 .btn.amber-text { color: var(--amber); }
 .btn.cyan-text { color: var(--cyan); }
 .btn.red-text { color: var(--red); }
@@ -568,6 +579,7 @@ body {
 .pad.plock { border-color: var(--amber); }
 .pad.plock-active { background: var(--amber); color: #000; border-color: #ffe066; }
 .pad.muted { border-color: var(--purple); }
+.pad.soloed { border-color: var(--amber); }
 .pad.playhead { background: #3a3a44; color: #fff; }
 
 #keyboard {
