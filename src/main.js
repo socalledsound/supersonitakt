@@ -763,6 +763,61 @@ document.getElementById('save-btn').onclick = () => {
   a.click();
 };
 document.getElementById('load-btn').onclick = () => document.getElementById('file-loader').click();
+function loadGenrePreset(presetKey) {
+  const total = state.numPages * STEPS_PER_PAGE;
+  state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));
+  state.pLocks = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(null));
+  state.microTiming = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(0));
+  state.pLockStep = null;
+  state.globalStartStep = 0;
+  state.globalTrackLen = 16;
+  state.tracks.forEach((t) => {
+    t.stepLen = total === 16 ? null : 16;
+  });
+
+  const applyTrackSteps = (trkIdx, defName, stepsList) => {
+    const trk = state.tracks[trkIdx];
+    if (trk.mode !== 'synth' || trk.synthDef !== defName) {
+      engine.loadSynthDef(trk, defName);
+    }
+    for (const [s, ampVal, mt = 0, freqVal = null] of stepsList) {
+      if (s < total) {
+        state.pattern[trkIdx][s] = true;
+        state.microTiming[trkIdx][s] = mt;
+        state.pLocks[trkIdx][s] = { amp: ampVal };
+        if (freqVal !== null) state.pLocks[trkIdx][s].freq = freqVal;
+      }
+    }
+  };
+
+  if (presetKey === 'hiphop1') {
+    state.bpm = 90;
+    applyTrackSteps(16, 'kick', [[0, 0.85, 0], [7, 0.72, 0.04], [10, 0.78, 0]]);
+    applyTrackSteps(17, 'snare', [[4, 0.65, 0.015], [12, 0.65, 0.015]]);
+    applyTrackSteps(18, 'hat', [
+      [0, 0.28, 0], [2, 0.16, 0], [4, 0.25, 0], [6, 0.15, 0],
+      [8, 0.28, 0], [10, 0.16, 0], [12, 0.25, 0], [14, 0.15, 0],
+    ]);
+  } else if (presetKey === 'house') {
+    state.bpm = 124;
+    applyTrackSteps(16, 'kick', [[0, 0.90, 0], [4, 0.90, 0], [8, 0.90, 0], [12, 0.90, 0]]);
+    applyTrackSteps(17, 'snare', [[4, 0.72, 0], [12, 0.72, 0]]);
+    applyTrackSteps(18, 'hat', [
+      [2, 0.45, 0], [3, 0.16, 0.02], [6, 0.45, 0], [7, 0.16, 0.02],
+      [10, 0.45, 0], [11, 0.16, 0.02], [14, 0.45, 0], [15, 0.16, 0.02],
+    ]);
+    applyTrackSteps(19, 'rim', [[3, 0.42, 0], [6, 0.35, 0], [14, 0.42, 0]]);
+    applyTrackSteps(20, 'pad', [[0, 0.45, 0, 220]]);
+  }
+
+  state.selectedTrack = 16;
+  state.editPage = 0;
+  renderUI();
+}
+
+document.getElementById('preset-hiphop1-btn').onclick = () => loadGenrePreset('hiphop1');
+document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('house');
+
 document.getElementById('clear-btn').onclick = () => {
   const total = state.numPages * STEPS_PER_PAGE;
   state.pattern = Array.from({ length: NUM_TRACKS }, () => Array(total).fill(false));

@@ -350,6 +350,12 @@ body {
   gap: 8px;
 }
 
+.genre-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .pad {
   height: 74px;
   background: var(--cap);
