@@ -199,6 +199,12 @@ body {
   align-items: flex-start;
 }
 
+.left-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .upper-left {
   display: flex;
   flex-direction: column;
