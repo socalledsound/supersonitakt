@@ -1521,6 +1521,20 @@ window.addEventListener('keydown', (e) => {
       renderUI();
     }
   } else if (state.isRecording) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      state.editPage = (state.editPage + 1) % state.numPages;
+      state.pLockStep = null;
+      renderUI();
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      state.editPage = (state.editPage - 1 + state.numPages) % state.numPages;
+      state.pLockStep = null;
+      renderUI();
+      return;
+    }
     const idx = GRID_KEY_MAP[c];
     if (idx !== undefined && idx < STEPS_PER_PAGE && !kbHeldKeys.has(c)) {
       const g = state.editPage * STEPS_PER_PAGE + idx;
