@@ -296,7 +296,9 @@ fetch(`${import.meta.env.BASE_URL || './'}snds-manifest.json`)
 // FX picker menu (Option-click an FX slot)
 
 // --- Knobs (Master + 4x4 Grid) ---
-function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
+const microKnobs = new Set();
+
+function drawKnobCanvas(canvas, label, valText, norm, color, engaged, isMicro = false) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const cx = canvas.width / 2;
@@ -308,6 +310,17 @@ function drawKnobCanvas(canvas, label, valText, norm, color, engaged) {
   ctx.beginPath();
   ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
   ctx.stroke();
+
+  if (isMicro) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 6.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   ctx.strokeStyle = engaged ? color : `${color}77`;
   ctx.lineWidth = 2.5;
@@ -348,9 +361,10 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
   const onMove = (e) => {
     const info = getSpecAndVal();
     if (!info) return;
-    const norm = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / 120));
+    const isMicro = microKnobs.has(id);
+    const norm = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / (isMicro ? 6000 : 120)));
     let val = mapSpec(info.spec, norm);
-    if (info.spec.step) val = Math.round(val / info.spec.step) * info.spec.step;
+    if (info.spec.step && !isMicro) val = Math.round(val / info.spec.step) * info.spec.step;
     onChange(val, info.spec);
     renderUI();
   };
@@ -361,6 +375,12 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
   c.onmousedown = (e) => {
     const info = getSpecAndVal();
     if (!info) return;
+    if (consumeOpt(e)) {
+      if (microKnobs.has(id)) microKnobs.delete(id);
+      else microKnobs.add(id);
+      renderUI();
+      return;
+    }
     state.activeKnob = id;
     startY = e.clientY;
     startNorm = unmapSpec(info.spec, info.val);
@@ -371,11 +391,12 @@ function attachKnob(container, getSpecAndVal, onChange, id) {
 
   return () => {
     const info = getSpecAndVal();
-    if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false);
+    if (!info) drawKnobCanvas(c, '---', '---', 0, '#526773', false, false);
     else {
+      const isMicro = microKnobs.has(id);
       const isInt = state.isMasterEdit && ['bpm', 'gstr', 'glen', 'swing', 'tlen', 'tsNum', 'tsDen'].includes(info.spec.key);
-      const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(info.spec.key === 'rateRand' ? 3 : 2);
-      drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id);
+      const valText = isInt ? String(Math.round(info.val)) : Number(info.val).toFixed(info.spec.key === 'rateRand' || isMicro ? 3 : 2);
+      drawKnobCanvas(c, info.spec.label, valText, unmapSpec(info.spec, info.val), info.spec.color, state.activeKnob === id, isMicro);
     }
   };
 }
