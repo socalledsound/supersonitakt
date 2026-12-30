@@ -815,8 +815,70 @@ function loadGenrePreset(presetKey) {
   renderUI();
 }
 
+async function loadSessionPreset(filename) {
+  const base = import.meta.env.BASE_URL || './';
+  const res = await fetch(`${base}sessions/${filename}`);
+  const data = await res.json();
+  state.bpm = data.bpm ?? state.bpm;
+  state.masterVol = data.masterVol ?? state.masterVol;
+  engine.setMasterVol(state.masterVol);
+  state.numPages = data.numPages ?? state.numPages;
+  const total = state.numPages * STEPS_PER_PAGE;
+  state.pattern = (data.pattern || []).map((row) => row.slice(0, total));
+  state.pLocks = (data.pLocks || Array.from({ length: NUM_TRACKS }, () => Array(total).fill(null)))
+    .map((row) => row.map((pl) => (pl ? { ...pl } : null)));
+  state.microTiming = (data.microTiming || Array.from({ length: NUM_TRACKS }, () => Array(total).fill(0)))
+    .map((row) => [...row]);
+  state.mutedTracks = [...(data.mutedTracks || Array(NUM_TRACKS).fill(false))];
+  state.pLockStep = null;
+  state.globalStartStep = 0;
+  state.globalTrackLen = total;
+  state.selectedTrack = data.selectedTrack ?? 0;
+  state.editPage = 0;
+
+  if (Array.isArray(data.tracks)) {
+    await Promise.all(data.tracks.map(async (saved, idx) => {
+      const trk = state.tracks[idx];
+      if (!trk || !saved) return;
+      if (saved.mode === 'synth' && saved.synthDef) {
+        engine.loadSynthDef(trk, saved.synthDef);
+        Object.assign(trk.synthArgs, saved.synthArgs || {});
+      } else if (saved.relPath) {
+        try {
+          await engine.loadSampleUrl(trk, saved.relPath);
+        } catch (err) {
+          console.warn('Could not load session sample:', saved.relPath, err);
+        }
+      } else {
+        trk.mode = 'empty';
+        trk.name = 'EMPTY';
+        trk.waveform = null;
+        trk.duration = 0;
+        trk.synthDef = null;
+      }
+      trk.amp = saved.amp ?? 0.8;
+      trk.rate = saved.rate ?? 1.0;
+      trk.stretch = saved.stretch ?? 1.0;
+      trk.prob = saved.prob ?? 100;
+      trk.revAmt = saved.revAmt ?? 0;
+      trk.eqAmt = saved.eqAmt ?? 0;
+      trk.resAmt = saved.resAmt ?? 0;
+      trk.delAmt = saved.delAmt ?? 0;
+      trk.startPos = saved.startPos ?? 0;
+      trk.atk = saved.atk ?? 0.005;
+      trk.len = saved.len ?? trk.len ?? 1.0;
+      trk.rel = saved.rel ?? 0.05;
+      trk.envLvls = [...(saved.envLvls || [0, 1, 1, 0])];
+      trk.stepLen = null;
+    }));
+  }
+  renderUI();
+}
+
 document.getElementById('preset-hiphop1-btn').onclick = () => loadGenrePreset('hiphop1');
 document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('house');
+document.getElementById('preset-thing1-btn').onclick = () => loadSessionPreset('thing1.json');
+document.getElementById('preset-thing2-btn').onclick = () => loadSessionPreset('thing2.json');
 
 document.getElementById('clear-btn').onclick = () => {
   const total = state.numPages * STEPS_PER_PAGE;
