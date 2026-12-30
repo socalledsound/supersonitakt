@@ -283,33 +283,12 @@ document.getElementById('boot-btn').onclick = async () => {
   }
 };
 
-// --- Palettes ---
-const sndsList = document.getElementById('snds-list');
+// --- Palettes (loaded for Option-click pad pickers) ---
+let sndsPalette = [];
 fetch(`${import.meta.env.BASE_URL || './'}snds-manifest.json`)
   .then((r) => r.json())
-  .then((manifest) => (manifest.snds || []))
-  .then((files) => {
-    files.forEach((filename) => {
-      const el = document.createElement('div');
-      el.className = 'drag-item snd';
-      el.textContent = filename.replace(/\.[^.]+$/, '');
-      el.title = filename;
-      el.draggable = true;
-      el.ondragstart = (e) => e.dataTransfer.setData('application/x-snd', filename);
-      sndsList.appendChild(el);
-    });
-  })
+  .then((manifest) => { sndsPalette = manifest.snds || []; })
   .catch((err) => console.warn('Could not load /api/snds:', err));
-
-const synthsList = document.getElementById('synths-list');
-Object.keys(SYNTH_DEFS).forEach((name) => {
-  const el = document.createElement('div');
-  el.className = 'drag-item synth';
-  el.textContent = `\\${name}`;
-  el.draggable = true;
-  el.ondragstart = (e) => e.dataTransfer.setData('application/x-synth', name);
-  synthsList.appendChild(el);
-});
 
 // FX picker menu (Option-click an FX slot)
 
@@ -1027,28 +1006,56 @@ document.getElementById('file-loader').onchange = async (e) => {
   renderUI();
 };
 
-// 32 Pads
+function openPadPicker(trackIdx, anchorBtn) {
+  closeFxPicker();
+  const menu = document.createElement('div');
+  menu.className = 'fx-picker-menu';
+  const rect = anchorBtn.getBoundingClientRect();
+  menu.style.left = `${rect.right + 6}px`;
+  menu.style.top = `${rect.top}px`;
+  if (trackIdx < 8) {
+    sndsPalette.forEach((filename) => {
+      const item = document.createElement('button');
+      item.className = 'fx-picker-item';
+      const label = filename.replace(/\.[^.]+$/, '');
+      if (state.tracks[trackIdx].mode === 'sample' && state.tracks[trackIdx].name === label) item.classList.add('active');
+      item.textContent = label;
+      item.onclick = async () => {
+        await engine.loadSampleUrl(state.tracks[trackIdx], filename);
+        state.selectedTrack = trackIdx;
+        closeFxPicker();
+        renderUI();
+      };
+      menu.appendChild(item);
+    });
+  } else {
+    Object.keys(SYNTH_DEFS).forEach((name) => {
+      const item = document.createElement('button');
+      item.className = 'fx-picker-item';
+      if (state.tracks[trackIdx].mode === 'synth' && state.tracks[trackIdx].synthDef === name) item.classList.add('active');
+      item.textContent = `\\${name}`;
+      item.onclick = () => {
+        engine.loadSynthDef(state.tracks[trackIdx], name);
+        state.selectedTrack = trackIdx;
+        closeFxPicker();
+        renderUI();
+      };
+      menu.appendChild(item);
+    });
+  }
+  document.body.appendChild(menu);
+  fxPickerEl = menu;
+}
+
+// 16 Pads
 const padGrid = document.getElementById('pad-grid');
 const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
   const b = document.createElement('button');
   b.className = 'pad';
+  b.title = i < 8 ? 'Option-click to pick sound' : 'Option-click to pick synth';
   b.ondragover = (e) => e.preventDefault();
   b.ondrop = async (e) => {
     e.preventDefault();
-    const synthName = e.dataTransfer.getData('application/x-synth');
-    if (synthName) {
-      engine.loadSynthDef(state.tracks[i], synthName);
-      state.selectedTrack = i;
-      renderUI();
-      return;
-    }
-    const sndFilename = e.dataTransfer.getData('application/x-snd');
-    if (sndFilename) {
-      await engine.loadSampleUrl(state.tracks[i], sndFilename);
-      state.selectedTrack = i;
-      renderUI();
-      return;
-    }
     const file = e.dataTransfer.files[0];
     if (file) {
       await engine.loadSampleFile(state.tracks[i], file);
@@ -1057,6 +1064,11 @@ const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
     }
   };
   b.onclick = (e) => {
+    if (e.altKey && !state.isRecording) {
+      openPadPicker(i, b);
+      return;
+    }
+    closeFxPicker();
     const g = state.editPage * STEPS_PER_PAGE + i;
     if (e.ctrlKey) {
       state.tracks[i].mode = 'empty';
