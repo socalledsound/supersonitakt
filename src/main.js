@@ -797,7 +797,7 @@ const fxEls = fxKeys.map((k, idx) => {
   b.className = isSlot ? 'btn fx-slot-btn' : 'btn fx-mode-btn';
   if (isSlot) b.title = 'Click to edit FX · Option-click to change FX';
   if (k === 'trk') b.title = 'Click to view track knobs · Option-click to pick playback engine';
-  b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+  b.textContent = k === 'trk' ? 'track' : k === 'master' ? 'master' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
   b.onclick = (e) => {
     if (isSlot && e.altKey) {
       openFxPicker(k, b);
@@ -1144,7 +1144,7 @@ function renderUI() {
 
   fxEls.forEach((el, idx) => {
     const k = fxKeys[idx];
-    el.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+    el.textContent = k === 'trk' ? 'track' : k === 'master' ? 'master' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
     el.classList.toggle('active-trk', k === 'trk' && state.activeFxEdit === null && !state.isMasterEdit);
     el.classList.toggle('active-fx', (k === 'master' && state.isMasterEdit) || (k !== 'trk' && k !== 'master' && state.activeFxEdit === k));
   });
