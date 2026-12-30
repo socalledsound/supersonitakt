@@ -7,7 +7,7 @@ export const SAMPLE_KNOB_SPECS = [
   { key: 'amp',      label: 'AMP',   min: 0.0,   max: 1.5,  warp: 'lin', color: '#FF4D3D' },
   { key: 'rate',     label: 'RATE',  min: 0.25,  max: 2.0,  warp: 'lin', color: '#FF8C24' },
   { key: 'stretch',  label: 'STRCH', min: 0.25,  max: 4.0,  warp: 'exp', color: '#6EEB83' },
-  { key: 'rateRand', label: 'R.RND', min: 0.0,   max: 0.5,  step: 0.01, warp: 'lin', color: '#F5B82E' },
+  { key: 'rateRand', label: 'WOBBLE', min: 0.0,   max: 0.5,  step: 0.01, warp: 'lin', color: '#F5B82E' },
   { key: 'startPos', label: 'START', min: 0.0,   max: 0.99, warp: 'lin', color: '#4DE1FF' },
   { key: 'atk',      label: 'ATK',   min: 0.001, max: 1.0,  warp: 'exp', color: '#5C8AFF' },
   { key: 'len',      label: 'LEN',   min: 0.02,  max: 4.0,  warp: 'exp', color: '#B36BFF' },
