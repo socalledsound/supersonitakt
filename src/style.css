@@ -119,10 +119,10 @@ body {
   align-items: center;
   justify-content: center;
   padding: 6px 12px;
-  background: rgb(185, 201, 190);
-  color: rgb(16, 18, 17);
+  background: rgba(185, 201, 190, 0.392);
+  color: var(--text);
   border: 2px dotted #ffb6c1;
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -182,8 +182,8 @@ body {
 
 .stem-drop.melody {
   margin-left: 0;
-  background: rgb(185, 201, 190);
-  color: rgb(16, 18, 17);
+  background: rgba(185, 201, 190, 0.392);
+  color: var(--text);
   border-color: #ffb6c1;
 }
 
