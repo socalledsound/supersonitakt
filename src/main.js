@@ -787,6 +787,53 @@ function openEnginePicker(anchorBtn) {
   fxPickerEl = menu;
 }
 
+let optMode = false;
+const optBtn = document.getElementById('opt-btn');
+if (optBtn) {
+  optBtn.onclick = () => {
+    optMode = !optMode;
+    optBtn.classList.toggle('active', optMode);
+  };
+}
+function consumeOpt(e) {
+  if (e.altKey) return true;
+  if (optMode) {
+    optMode = false;
+    if (optBtn) optBtn.classList.remove('active');
+    return true;
+  }
+  return false;
+}
+function attachLongPress(el, onLongPress) {
+  let timer = null;
+  let fired = false;
+  let startX = 0;
+  let startY = 0;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    fired = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    clear();
+    timer = setTimeout(() => {
+      fired = true;
+      timer = null;
+      onLongPress();
+    }, 450);
+  });
+  el.addEventListener('pointerup', clear);
+  el.addEventListener('pointercancel', clear);
+  el.addEventListener('pointermove', (e) => {
+    if (timer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) clear();
+  });
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  return () => {
+    if (fired) { fired = false; return true; }
+    return false;
+  };
+}
+
 // FX buttons (MSTR, TRK directly over knobs; 4 FX slots under SOLO/MUTE)
 const fxBtnsEl = document.getElementById('fx-btns');
 const fxSlotBtnsEl = document.getElementById('fx-slot-btns');
@@ -795,15 +842,22 @@ const fxEls = fxKeys.map((k, idx) => {
   const isSlot = idx >= 2;
   const b = document.createElement('button');
   b.className = isSlot ? 'btn fx-slot-btn' : 'btn fx-mode-btn';
-  if (isSlot) b.title = 'Click to edit FX · Option-click to change FX';
-  if (k === 'trk') b.title = 'Click to view track knobs · Option-click to pick playback engine';
+  if (isSlot) b.title = 'Click to edit FX · Option-click or hold to change FX';
+  if (k === 'trk') b.title = 'Click to view track knobs · Option-click or hold to pick playback engine';
   b.textContent = k === 'trk' ? 'TRACK' : k === 'master' ? 'MASTER' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
+  const wasLongPress = (isSlot || k === 'trk')
+    ? attachLongPress(b, () => {
+        if (isSlot) openFxPicker(k, b);
+        else if (k === 'trk') openEnginePicker(b);
+      })
+    : () => false;
   b.onclick = (e) => {
-    if (isSlot && e.altKey) {
+    if (wasLongPress()) return;
+    if (isSlot && consumeOpt(e)) {
       openFxPicker(k, b);
       return;
     }
-    if (k === 'trk' && e.altKey) {
+    if (k === 'trk' && consumeOpt(e)) {
       openEnginePicker(b);
       return;
     }
@@ -1070,7 +1124,21 @@ const padGrid = document.getElementById('pad-grid');
 const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
   const b = document.createElement('button');
   b.className = 'pad';
-  b.title = i < 8 ? 'Option-click to pick sound' : 'Option-click to pick synth';
+  b.title = i < 8 ? 'Option-click or hold to pick sound' : 'Option-click or hold to pick synth';
+  const togglePadPLock = () => {
+    const g = state.editPage * STEPS_PER_PAGE + i;
+    if (state.pLockStep === g) state.pLockStep = null;
+    else {
+      state.pattern[state.selectedTrack][g] = true;
+      if (!state.pLocks[state.selectedTrack][g]) state.pLocks[state.selectedTrack][g] = {};
+      state.pLockStep = g;
+    }
+    renderUI();
+  };
+  const wasLongPress = attachLongPress(b, () => {
+    if (state.isRecording) togglePadPLock();
+    else openPadPicker(i, b);
+  });
   b.ondragover = (e) => e.preventDefault();
   b.ondrop = async (e) => {
     e.preventDefault();
@@ -1082,7 +1150,9 @@ const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
     }
   };
   b.onclick = (e) => {
-    if (e.altKey && !state.isRecording) {
+    if (wasLongPress()) return;
+    const isOpt = consumeOpt(e);
+    if (isOpt && !state.isRecording) {
       openPadPicker(i, b);
       return;
     }
@@ -1092,7 +1162,7 @@ const padEls = Array.from({ length: NUM_TRACKS }, (_, i) => {
       state.tracks[i].mode = 'empty';
       state.tracks[i].name = 'EMPTY';
       state.tracks[i].waveform = null;
-    } else if (e.altKey && state.isRecording) {
+    } else if (isOpt && state.isRecording) {
       state.pattern[state.selectedTrack][g] = true;
       state.pLocks[state.selectedTrack][g] ||= {};
       state.pLockStep = state.pLockStep === g ? null : g;

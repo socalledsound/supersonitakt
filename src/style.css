@@ -513,6 +513,9 @@ body {
 
 .btn.small { flex: 1; padding: 6px 0; }
 .btn.boot { background: #1c2d35; color: var(--cyan); border-color: var(--cyan); }
+.opt-btn { color: var(--amber); border-color: #4a3d20; }
+.opt-btn.active { background: var(--amber); color: #000; border-color: var(--amber); }
+.btn, .pad { touch-action: manipulation; }
 .btn.func { background: var(--amber); color: #000; }
 .btn.solo { background: var(--cap); color: var(--amber); border-color: var(--amber); }
 .btn.active-solo { background: var(--amber); color: #000; border-color: var(--amber); }
