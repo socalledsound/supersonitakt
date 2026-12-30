@@ -875,7 +875,7 @@ async function loadSessionPreset(filename) {
   renderUI();
 }
 
-document.getElementById('preset-hiphop1-btn').onclick = () => loadGenrePreset('hiphop1');
+document.getElementById('preset-hiphop1-btn').onclick = () => loadSessionPreset('hiphop1.json');
 document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('house');
 document.getElementById('preset-thing1-btn').onclick = () => loadSessionPreset('thing1.json');
 document.getElementById('preset-thing2-btn').onclick = () => loadSessionPreset('thing2.json');
