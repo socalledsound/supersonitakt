@@ -261,7 +261,9 @@ body {
 .knob-grid {
   display: grid;
   grid-template-columns: repeat(4, 68px);
-  gap: 10px;
+  row-gap: 10px;
+  column-gap: 44.67px;
+  width: 406px;
   margin-top: 26px;
 }
 
