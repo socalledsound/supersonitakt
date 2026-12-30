@@ -262,8 +262,8 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 85px);
   row-gap: 10px;
-  column-gap: 22px;
-  width: 406px;
+  column-gap: 2px;
+  width: 346px;
   margin-top: 26px;
 }
 
@@ -480,9 +480,9 @@ body {
 
 .pad-grid {
   display: grid;
-  grid-template-columns: repeat(4, 95.5px);
+  grid-template-columns: repeat(4, 111.5px);
   gap: 8px;
-  width: 406px;
+  width: 470px;
   height: 406px;
   margin-top: 10px;
 }
