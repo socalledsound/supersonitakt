@@ -1101,6 +1101,7 @@ document.getElementById('preset-hiphop1-btn').onclick = () => loadSessionPreset(
 document.getElementById('preset-house-btn').onclick = () => loadGenrePreset('house');
 document.getElementById('preset-thing1-btn').onclick = () => loadSessionPreset('thing1.json');
 document.getElementById('preset-thing2-btn').onclick = () => loadSessionPreset('thing2.json');
+document.getElementById('preset-thing3-btn').onclick = () => loadSessionPreset('thing3.json');
 
 document.getElementById('clear-btn').onclick = () => {
   const total = state.numPages * STEPS_PER_PAGE;

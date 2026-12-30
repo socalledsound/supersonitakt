@@ -575,6 +575,13 @@ body {
   margin: 10px 0 10px 20px;
 }
 
+.genre-preset-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
 .genre-preset-btns {
   display: flex;
   align-items: center;
