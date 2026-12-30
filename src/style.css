@@ -119,10 +119,10 @@ body {
   align-items: center;
   justify-content: center;
   padding: 6px 12px;
-  background: #141c22;
-  color: var(--cyan);
-  border: 1.5px dashed #3c5866;
-  border-radius: 4px;
+  background: rgb(185, 201, 190);
+  color: rgb(16, 18, 17);
+  border: 2px dotted #ffb6c1;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -175,16 +175,16 @@ body {
 }
 
 .stem-drop.drag-over {
-  background: #1c2d35;
-  border-color: var(--cyan);
-  color: #fff;
+  background: #d4e2d8;
+  border-color: #ff8fa3;
+  color: #000;
 }
 
 .stem-drop.melody {
   margin-left: 0;
-  background: #221c14;
-  color: var(--amber);
-  border-color: #66522e;
+  background: rgb(185, 201, 190);
+  color: rgb(16, 18, 17);
+  border-color: #ffb6c1;
 }
 
 .stem-drop.melody.drag-over {
