@@ -755,10 +755,12 @@ document.getElementById('kb-mode-pitch').onclick = () => { state.kbKeyboardMode 
 
 // FX buttons (MSTR, TRK, then 1..4 swappable slots; 2-page support for multi-param FX)
 const fxBtnsEl = document.getElementById('fx-btns');
+const fxSlotBtnsEl = document.getElementById('fx-slot-btns');
 const fxKeys = ['master', 'trk', 'rev', 'eq', 'res', 'del'];
 const fxEls = fxKeys.map((k, idx) => {
+  const isSlot = idx >= 2;
   const b = document.createElement('button');
-  b.className = (k === 'master' || k === 'trk') ? 'btn fx-mode-btn' : 'btn';
+  b.className = isSlot ? 'btn fx-slot-btn' : 'btn fx-mode-btn';
   b.textContent = k === 'trk' ? 'TRK' : k === 'master' ? 'MSTR' : `${idx - 1}\n${state.fxSlotDefs[k].slice(0, 8)}`;
   b.onclick = () => {
     if (k === 'trk') {
@@ -797,7 +799,7 @@ const fxEls = fxKeys.map((k, idx) => {
       }
     };
   }
-  fxBtnsEl.appendChild(b);
+  (isSlot ? fxSlotBtnsEl : fxBtnsEl).appendChild(b);
   return b;
 });
 

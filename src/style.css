@@ -290,6 +290,20 @@ body {
   font-size: 11px;
 }
 
+.fx-slot-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.pad-side-btns .btn.fx-slot-btn {
+  padding: 2px 3px;
+  font-size: 8.5px;
+  line-height: 1.1;
+  white-space: pre-line;
+}
+
 .knob-grid {
   display: grid;
   grid-template-columns: repeat(4, 85px);
@@ -448,7 +462,7 @@ body {
 }
 
 .fx-btns .btn {
-  flex: 1;
+  flex: 0 0 46px;
   height: 32px;
   padding: 2px 3px;
   font-size: 8.5px;
