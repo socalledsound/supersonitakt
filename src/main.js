@@ -1314,12 +1314,8 @@ function drawKeyboard() {
     }
   }
 
-  ctx.fillStyle = 'rgba(13, 18, 22, 0.85)';
-  ctx.fillRect(w - 122, 4, 118, 18);
-  ctx.fillStyle = '#F5B82E';
-  ctx.font = 'bold 9.5px Menlo, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(`OCT C${kbOctave} (◀/▶)`, w - 63, 16);
+  const octBadge = document.getElementById('kb-oct-badge');
+  if (octBadge) octBadge.innerHTML = `OCT C${kbOctave}<br>(◀/▶)`;
 }
 
 function keyAtPoint(x, y) {

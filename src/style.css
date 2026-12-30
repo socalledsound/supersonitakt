@@ -301,6 +301,20 @@ body {
   margin-top: 44px;
 }
 
+.kb-oct-badge {
+  width: 76px;
+  padding: 5px 4px;
+  margin-top: 28px;
+  background: rgba(13, 18, 22, 0.9);
+  color: var(--amber);
+  border: 1px solid #32323a;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1.25;
+  text-align: center;
+}
+
 .pad-side-btns .btn.fx-slot-btn {
   padding: 2px 3px;
   font-size: 8.5px;
