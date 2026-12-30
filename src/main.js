@@ -1463,3 +1463,19 @@ blinkTimer = setInterval(() => {
 }, 400);
 
 renderUI();
+
+// Window resize scaling (scales all interface elements proportionally; minimum 80% of initial size)
+const appEl = document.getElementById('app');
+const baseAppW = appEl.offsetWidth;
+const baseAppH = appEl.offsetHeight;
+function updateAppScale() {
+  if (!baseAppW || !baseAppH) return;
+  const vw = Math.max(100, window.innerWidth - 32);
+  const vh = Math.max(100, window.innerHeight - 32);
+  const s = Math.max(0.8, Math.min(vw / baseAppW, vh / baseAppH));
+  appEl.style.transform = `scale(${s})`;
+  appEl.style.transformOrigin = 'top center';
+  document.body.style.minHeight = `${Math.ceil(baseAppH * s) + 32}px`;
+}
+window.addEventListener('resize', updateAppScale);
+updateAppScale();
