@@ -989,9 +989,11 @@ async function loadSessionPreset(filename) {
   const rawStepCount = data.pattern?.[0]?.length || STEPS_PER_PAGE;
   const srcMap = Array.from({ length: NUM_TRACKS }, (_, i) => {
     if (i >= 8 && Array.isArray(data.tracks) && data.tracks.length > i + 8) {
-      const emptyHere = data.tracks[i]?.mode === 'empty' && !(data.pattern?.[i] || []).some(Boolean);
+      const unusedHere = !(data.pattern?.[i] || []).some(Boolean);
+      const activeSynth = data.tracks[i + 8]?.mode === 'synth' && (data.pattern?.[i + 8] || []).some(Boolean);
+      const emptyHere = data.tracks[i]?.mode === 'empty' && unusedHere;
       const hasSynth = data.tracks[i + 8]?.mode === 'synth' || (data.pattern?.[i + 8] || []).some(Boolean);
-      if (emptyHere && hasSynth) return i + 8;
+      if ((unusedHere && activeSynth) || (emptyHere && hasSynth)) return i + 8;
     }
     return i;
   });
