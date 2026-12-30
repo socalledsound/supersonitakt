@@ -453,9 +453,23 @@ for (let k = 0; k < 16; k++) {
           } else if (spec.key === 'glen') {
             state.globalTrackLen = Math.max(4, Math.min(128, Math.round(v)));
             state.globalStartStep = Math.min(state.globalStartStep || 0, Math.max(0, state.globalTrackLen - 2));
-            const totalBefore = state.numPages * STEPS_PER_PAGE;
-            if (state.globalTrackLen > totalBefore) {
-              state.numPages = Math.min(8, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE));
+            const neededPages = Math.max(1, Math.min(8, Math.ceil(state.globalTrackLen / STEPS_PER_PAGE)));
+            if (neededPages !== state.numPages) {
+              state.numPages = neededPages;
+              const totalAfter = state.numPages * STEPS_PER_PAGE;
+              for (let t = 0; t < NUM_TRACKS; t++) {
+                while (state.pattern[t].length < totalAfter) {
+                  state.pattern[t].push(false);
+                  state.pLocks[t].push(null);
+                  state.microTiming[t].push(0);
+                }
+                state.pattern[t].length = totalAfter;
+                state.pLocks[t].length = totalAfter;
+                state.microTiming[t].length = totalAfter;
+              }
+              if (state.editPage >= state.numPages) state.editPage = state.numPages - 1;
+              if (state.currentStep >= totalAfter) state.currentStep = 0;
+              if (state.pLockStep !== null && state.pLockStep >= totalAfter) state.pLockStep = null;
             }
             const totalAfter = state.numPages * STEPS_PER_PAGE;
             state.tracks.forEach((t) => {
