@@ -106,19 +106,32 @@
                 <button id="play-btn" class="btn">▷ PLAY</button>
                 <button id="stop-btn" class="btn">□ STOP</button>
               </div>
-              <div class="kb-mode-btns">
-                <button id="kb-mode-trig" class="btn small">TRIG</button>
-                <button id="kb-mode-steps" class="btn small">STEPS</button>
-                <button id="kb-mode-pitch" class="btn small">PITCH</button>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 16 Trigger / Step Pads (4x4) + Knobs Beside Pads -->
+      <!-- 16 Trigger / Step Pads (4x4) + Keyboard Toggle + Knobs Beside Pads -->
       <section class="lower-work-area">
-        <div id="pad-grid" class="pad-grid"></div>
+        <div class="pads-and-kb">
+          <div id="pad-grid" class="pad-grid"></div>
+          <button id="kb-mode-pitch" class="btn kb-toggle-btn" title="Keyboard Pitch Mode">
+            <svg viewBox="0 0 56 32" width="52" height="30" aria-hidden="true">
+              <rect x="1" y="1" width="54" height="30" fill="none" stroke="currentColor" stroke-width="2" />
+              <line x1="8.7" y1="1" x2="8.7" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <line x1="16.4" y1="1" x2="16.4" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <line x1="24.1" y1="1" x2="24.1" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <line x1="31.8" y1="1" x2="31.8" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <line x1="39.5" y1="1" x2="39.5" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <line x1="47.2" y1="1" x2="47.2" y2="31" stroke="currentColor" stroke-width="1.5" />
+              <rect x="6.2" y="1" width="5" height="18" fill="currentColor" />
+              <rect x="13.9" y="1" width="5" height="18" fill="currentColor" />
+              <rect x="29.3" y="1" width="5" height="18" fill="currentColor" />
+              <rect x="37.0" y="1" width="5" height="18" fill="currentColor" />
+              <rect x="44.7" y="1" width="5" height="18" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
         <div class="upper-right">
           <div id="fx-btns" class="fx-btns"></div>
           <div id="sample-engine-btns" class="sample-engine-btns">

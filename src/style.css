@@ -410,8 +410,26 @@ body {
 
 .lower-work-area {
   display: flex;
-  gap: 24px;
+  gap: 20px;
   align-items: flex-start;
+}
+
+.pads-and-kb {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.kb-toggle-btn {
+  padding: 8px 10px;
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kb-toggle-btn.active-trk {
+  color: #000;
 }
 
 .pad-grid {

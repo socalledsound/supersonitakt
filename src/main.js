@@ -745,9 +745,7 @@ document.getElementById('nudge-right').onclick = () => {
   }
 };
 
-document.getElementById('kb-mode-trig').onclick = () => { state.kbMode = 'trig'; renderUI(); };
-document.getElementById('kb-mode-steps').onclick = () => { state.kbMode = 'steps'; renderUI(); };
-document.getElementById('kb-mode-pitch').onclick = () => { state.kbMode = 'pitch'; renderUI(); };
+document.getElementById('kb-mode-pitch').onclick = () => { state.kbKeyboardMode = !state.kbKeyboardMode; renderUI(); };
 
 // FX buttons (MSTR, TRK, then 1..4 swappable slots; 2-page support for multi-param FX)
 const fxBtnsEl = document.getElementById('fx-btns');
@@ -1076,9 +1074,7 @@ function renderUI() {
   expBtn.textContent = state.isExporting ? '■ REC..' : 'EXPORT';
   expBtn.classList.toggle('active-rec', state.isExporting);
 
-  document.getElementById('kb-mode-trig').classList.toggle('active-fx', state.kbMode === 'trig');
-  document.getElementById('kb-mode-steps').classList.toggle('active-rec', state.kbMode === 'steps');
-  document.getElementById('kb-mode-pitch').classList.toggle('active-trk', state.kbMode === 'pitch');
+  document.getElementById('kb-mode-pitch').classList.toggle('active-trk', state.kbKeyboardMode);
 
   const selTrk = state.tracks[state.selectedTrack];
   const isSample = selTrk?.mode === 'sample';
@@ -1335,7 +1331,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const c = (e.key || '').toLowerCase();
-  if (state.kbMode === 'pitch') {
+  if (state.kbKeyboardMode) {
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
       e.preventDefault();
       kbOctave = Math.min(8, kbOctave + 1);
@@ -1358,9 +1354,22 @@ window.addEventListener('keydown', (e) => {
       triggerKeyboardNote(midi);
       renderUI();
     }
-  } else if (state.kbMode === 'trig') {
+  } else if (state.isRecording) {
     const idx = GRID_KEY_MAP[c];
-    if (idx !== undefined && !kbHeldKeys.has(c)) {
+    if (idx !== undefined && idx < STEPS_PER_PAGE && !kbHeldKeys.has(c)) {
+      const g = state.editPage * STEPS_PER_PAGE + idx;
+      kbHeldKeys.add(c);
+      state.pattern[state.selectedTrack][g] = !state.pattern[state.selectedTrack][g];
+      if (!state.pattern[state.selectedTrack][g]) {
+        state.pLocks[state.selectedTrack][g] = null;
+        state.microTiming[state.selectedTrack][g] = 0;
+        if (state.pLockStep === g) state.pLockStep = null;
+      }
+      renderUI();
+    }
+  } else {
+    const idx = GRID_KEY_MAP[c];
+    if (idx !== undefined && idx < NUM_TRACKS && !kbHeldKeys.has(c)) {
       kbHeldKeys.add(c);
       if (state.isMuteMode) {
         state.mutedTracks[idx] = !state.mutedTracks[idx];
@@ -1378,19 +1387,6 @@ window.addEventListener('keydown', (e) => {
         state.selectedTrack = idx;
         engine.fireTrack(state, idx);
         ensurePlayheadAnim();
-      }
-      renderUI();
-    }
-  } else if (state.kbMode === 'steps') {
-    const idx = GRID_KEY_MAP[c];
-    if (idx !== undefined && !kbHeldKeys.has(c)) {
-      const g = state.editPage * STEPS_PER_PAGE + idx;
-      kbHeldKeys.add(c);
-      state.pattern[state.selectedTrack][g] = !state.pattern[state.selectedTrack][g];
-      if (!state.pattern[state.selectedTrack][g]) {
-        state.pLocks[state.selectedTrack][g] = null;
-        state.microTiming[state.selectedTrack][g] = 0;
-        if (state.pLockStep === g) state.pLockStep = null;
       }
       renderUI();
     }

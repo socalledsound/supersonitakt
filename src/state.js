@@ -376,7 +376,7 @@ export function createInitialState() {
     isLiveRecording: false,
     liveCountdown: null,
     isMuteMode: false,
-    kbMode: 'pitch',
+    kbKeyboardMode: false,
     isPlaying: false,
     exportSeqs: 2,
     exportTail: 3.0,
