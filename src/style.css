@@ -115,18 +115,20 @@ body {
 .stem-drop {
   flex: 1;
   min-width: 140px;
-  min-height: 96px;
+  max-width: 195px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  padding: 6px 10px;
   background: rgba(185, 201, 190, 0.392);
   color: var(--text);
   border: 2px dotted #ffb6c1;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: bold;
-  letter-spacing: 0.5px;
+  line-height: 1.25;
+  letter-spacing: 0.3px;
   cursor: copy;
   text-align: center;
 }
@@ -183,7 +185,7 @@ body {
 
 .stem-drop.melody {
   margin-left: 0;
-  margin-top: 10px;
+  margin-top: 0;
   background: rgba(185, 201, 190, 0.392);
   color: var(--text);
   border-color: #ffb6c1;
