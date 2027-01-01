@@ -229,7 +229,7 @@ body {
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  margin-left: 20px;
+  margin-left: calc(-130px + 1.25rem);
 }
 
 .save-col {
@@ -329,7 +329,7 @@ body {
   row-gap: 10px;
   column-gap: 2px;
   width: 346px;
-  margin-top: 11px;
+  margin-top: 4px;
 }
 
 .knob-slot {
@@ -483,7 +483,7 @@ body {
   display: flex;
   gap: 6px;
   margin-left: 16px;
-  margin-top: 73px;
+  margin-top: 0;
 }
 
 .fx-btns .btn {
@@ -572,7 +572,7 @@ body {
   align-items: center;
   width: 258px;
   gap: 6px;
-  margin: 10px 0 10px 20px;
+  margin: 10px 0 10px calc(-130px + 1.25rem);
 }
 
 .genre-preset-rows {
