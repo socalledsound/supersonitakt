@@ -186,10 +186,20 @@ wireStemDrop(document.getElementById('stem-drop'), false);
 wireStemDrop(document.getElementById('melody-drop'), true);
 
 document.getElementById('boot-btn').onclick = async () => {
+  const bootBtn = document.getElementById('boot-btn');
+  const bootOverlay = document.getElementById('boot-overlay');
+  const bootStatus = document.getElementById('boot-status-text');
   const status = document.getElementById('status-text');
-  status.textContent = 'AUDIO: BOOTING SUPERSONIC...';
+  const setBootStatus = (msg) => {
+    status.textContent = msg;
+    if (bootStatus) bootStatus.textContent = msg;
+  };
+  bootBtn.disabled = true;
+  bootBtn.textContent = 'BOOTING...';
+  setBootStatus('AUDIO: BOOTING SUPERSONIC...');
   try {
     await engine.init(state);
+    setBootStatus('AUDIO: LOADING SAMPLES...');
     try {
       const manifest = await (await fetch(`${import.meta.env.BASE_URL || './'}snds-manifest.json`)).json();
       const baseFiles = manifest.base_temp || [];
@@ -199,6 +209,7 @@ document.getElementById('boot-btn').onclick = async () => {
     } catch (e) {
       console.warn('Could not load base_temp:', e);
     }
+    setBootStatus('AUDIO: LOADING SYNTHS...');
     const first8Synths = Object.keys(SYNTH_DEFS).slice(0, 8);
     if (SYNTH_DEFS.hiphopKick) first8Synths[0] = 'hiphopKick';
     if (SYNTH_DEFS.snareCrisp) first8Synths[1] = 'snareCrisp';
@@ -279,10 +290,13 @@ document.getElementById('boot-btn').onclick = async () => {
         }
       },
     });
-    status.textContent = `AUDIO: READY (${lpStatus})`;
+    setBootStatus(`AUDIO: READY (${lpStatus})`);
     renderUI();
+    bootOverlay.classList.add('hidden');
   } catch (err) {
-    status.textContent = `AUDIO ERROR: ${err.message}`;
+    setBootStatus(`AUDIO ERROR: ${err.message}`);
+    bootBtn.disabled = false;
+    bootBtn.textContent = 'BOOT AUDIO';
     console.error(err);
   }
 };
